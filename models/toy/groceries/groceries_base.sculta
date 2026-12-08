@@ -1,0 +1,160 @@
+# groceries (green), stylized toy version: L1. L2 is a layer on top of this file:
+#   cat groceries_base.sculta groceries_L2.sculta | sculta eval --scene -
+# Source: art/tools/isokit/buildings/groceries_hd.py (lot 3 x 3 cells = 6.4 m). Design coords (x right, y toward the
+# front) map to metres as X = x*2.1333, Y = (3 - y)*2.1333, so the front faces -y like the house.
+# One chunky box store: a shopfront of open display bays full of produce and a sliding glass door, a fat green
+# canopy and fascia with an oversized apple (the focal feature) and a sign plate, big uneven stones at the foot, a living
+# green wall with a trough on the visible side wall, roof plant, crates, a flower bucket, an A-board, bottle banks, a
+# trolley shelter on the verge, two nose-in bays and a planted island. Everything bevelled, small sin() tilts.
+
+c = 2.1333
+H = 3.3
+hx0 = 0.27
+hy0 = 4.0
+hy1 = 6.13
+ym = (hy0+hy1)/2
+XE = 5.33
+dcx = (hx0+XE)/2
+XL0 = hx0+0.4
+XL1 = dcx-0.95
+XR0 = dcx+0.95
+XR1 = XE-0.4
+
+# ---------------------------------------------------------------- the lot: asphalt, paving, grass, white bay lines
+lot = box(6.4, 6.4, 0.14) | bevel(top_rim, 0.05, segs=2) | move(3.2, 3.2, -0.07)
+  | mat("asphalt", color=(0.34, 0.34, 0.46), roughness=0.9)
+paving = [box(6.4, 2.67, 0.04) | move(3.2, 4.795, 0.02), box(1.07, 2.43, 0.04) | move(0.535, 2.285, 0.02), box(1.6, 1.10, 0.04) | move(5.6, 2.95, 0.02)]
+  | mat("paving", color=(0.88, 0.80, 0.68), roughness=0.85)
+lawn = [box(1.07, 1.07, 0.06) | bevel(top_rim, 0.02, segs=1) | move(0.535, 0.535, 0.03), box(1.6, 2.4, 0.06) | bevel(top_rim, 0.02, segs=1) | move(5.6, 1.2, 0.03)]
+  | mat("grass", color=(0.50, 0.82, 0.32), roughness=0.9)
+bay_lines = [box(0.08, 3.1, 0.03) | move(1.07+1.86*k, 1.75, 0.015) for k in range(3)]
+  | add(box(3.8, 0.08, 0.03) | move(2.935, 3.3, 0.015))
+  | mat("white_line", color=(0.97, 0.96, 0.92), roughness=0.8)
+
+# ---------------------------------------------------------------- the hall: cream render walls, shopfront recess, door opening
+def d_hall() = box(XE-hx0, hy1-hy0, H, at=((hx0+XE)/2, ym, H/2)) | bevel(all, 0.06, segs=2)
+  | cut(box(XE-hx0-0.6, 1.1, 1.9, at=((hx0+XE)/2, hy0, 1.4)))
+  | cut(box(1.7, 1.1, 2.3, at=(dcx, hy0, 1.15)))
+hall = d_hall() | mat("plaster", color=(0.97, 0.95, 0.90), roughness=0.75)
+def d_interior() = box(XE-hx0-0.6, 0.06, 1.9, at=((hx0+XE)/2, 4.54, 1.4)) | add(box(1.7, 0.06, 2.3, at=(dcx, 4.54, 1.15)))
+interior = d_interior() | mat("interior", color=(0.42, 0.30, 0.30), roughness=0.8)
+
+# foot of the hall: a bevelled core and big uneven stones in two tones, gaps at the door
+def d_pcore() = box(XE-hx0+0.12, hy1-hy0+0.12, 0.34, at=((hx0+XE)/2, ym, 0.17)) | bevel(all, 0.05, segs=2)
+  | cut(box(1.7, 1.6, 1.0, at=(dcx, hy0-0.2, 0.5)))
+pcore = d_pcore() | mat("stone_core", color=(0.46, 0.44, 0.48), roughness=0.9)
+def d_pst(i=0, n=4, ln=1.7, sd=0) = box(ln/n-0.03, 0.3, 0.38+0.04*sin(i*2.1+sd)) | bevel(all, 0.07, segs=2)
+  | rot(0, 2*sin(i*3.1+sd), 3*sin(i*1.7+sd*2)) | move(-ln/2+(i+0.5)*ln/n, 0, (0.38+0.04*sin(i*2.1+sd))/2)
+def d_prow(a=0, n=4, ln=1.7, sd=0) = union([d_pst(2*k+a, n, ln, sd) for k in range(n/2)])
+def d_stones(a=0) = [d_prow(a, 4, dcx-0.85-hx0+0.04, 0) | move((hx0-0.04+dcx-0.85)/2, hy0-0.05, 0), d_prow(a, 4, XE+0.04-dcx-0.85, 1) | move((dcx+0.85+XE+0.04)/2, hy0-0.05, 0)]
+stones_a = d_stones(0) | mat("stone_sand", color=(0.80, 0.72, 0.58), roughness=0.85)
+stones_b = d_stones(1) | mat("stone_grey", color=(0.62, 0.62, 0.66), roughness=0.85)
+
+# ---------------------------------------------------------------- shopfront: shelves of produce in open bays, white mullions, glass transom, sliding door
+def d_goods(p=0, xa=0, xb=1) = union([box((xb-xa)/3-0.05, 0.4, 0.38) | bevel(all, 0.04, segs=2) | rot(0, 0, 4*sin(p*2.3+r*1.7)) | move(xa+(p+0.5)*(xb-xa)/3, 4.3, 0.72+0.5*r) for r in range(3)])
+goods_red = union([d_goods(0, XL0, XL1), d_goods(1, XR0, XR1)]) | mat("good_red", color=(0.92, 0.26, 0.24), roughness=0.55)
+goods_yellow = union([d_goods(1, XL0, XL1), d_goods(2, XR0, XR1)]) | mat("good_yellow", color=(0.99, 0.80, 0.25), roughness=0.55)
+goods_green = union([d_goods(2, XL0, XL1), d_goods(0, XR0, XR1)]) | mat("good_green", color=(0.40, 0.72, 0.30), roughness=0.55)
+def d_shelf(xa=0, xb=1) = union([box(xb-xa+0.14, 0.5, 0.06) | bevel(all, 0.015, segs=1) | move((xa+xb)/2, 4.3, 0.5+0.5*r) for r in range(3)])
+shelves = union([d_shelf(XL0, XL1), d_shelf(XR0, XR1)]) | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+def d_mp(x=0) = box(0.14, 0.2, 2.0) | bevel(all, 0.03, segs=1) | move(x, 3.95, 1.4)
+def d_mull() = [d_mp(XL0-0.12), d_mp((XL0+XL1)/2), d_mp(XL1+0.12), d_mp(XR0-0.12), d_mp((XR0+XR1)/2), d_mp(XR1+0.12)]
+def d_head() = box(XE-hx0-0.5, 0.26, 0.3) | bevel(all, 0.05, segs=2) | move((hx0+XE)/2, 3.92, 2.5)
+frames = union([union(d_mull()), d_head()]) | mat("window_white", color=(0.99, 0.98, 0.95), roughness=0.45)
+def d_transom() = [box(XL1-XL0+0.1, 0.05, 0.34) | move((XL0+XL1)/2, 4.0, 2.18), box(XR1-XR0+0.1, 0.05, 0.34) | move((XR0+XR1)/2, 4.0, 2.18)]
+transom = d_transom() | mat("glass", color=(0.55, 0.78, 0.95), roughness=0.08, metallic=0.1)
+def d_pf(x=0) = box(0.74, 0.1, 2.18) | bevel(all, 0.02, segs=1) | cut(box(0.54, 0.4, 1.9)) | move(x, 4.12, 1.09)
+def d_pg(x=0) = box(0.58, 0.04, 1.94) | move(x, 4.12, 1.09)
+door_frames = union([d_pf(dcx-0.38), d_pf(dcx+0.38)])
+  | mat("window_white", color=(0.99, 0.98, 0.95), roughness=0.45)
+door_glass = union([d_pg(dcx-0.38), d_pg(dcx+0.38)]) | mat("glass", color=(0.55, 0.78, 0.95), roughness=0.08, metallic=0.1)
+door_bars = [box(0.05, 0.07, 0.55) | move(dcx-0.07, 4.04, 1.1), box(0.05, 0.07, 0.55) | move(dcx+0.07, 4.04, 1.1)]
+  | mat("steel", color=(0.66, 0.68, 0.72), roughness=0.3, metallic=0.8)
+def d_mat() = box(1.1, 0.3, 0.05) | bevel(all, 0.015, segs=1) | move(dcx, 3.86, 0.045)
+doormat = d_mat() | mat("rubber", color=(0.22, 0.20, 0.26), roughness=0.9)
+
+# ---------------------------------------------------------------- canopy on round steel posts, fat brand-green fascia with the GROCERY plate and a big apple
+def d_canopy() = box(XE-hx0+0.1, 0.62, 0.2) | bevel(all, 0.05, segs=2) | move((hx0+XE)/2, 3.69, 2.55)
+canopy = d_canopy() | mat("canopy", color=(0.92, 0.95, 0.90), roughness=0.5)
+def d_fascia() = box(XE-hx0+0.14, 0.3, 0.8) | bevel(all, 0.07, segs=2) | move((hx0+XE)/2, 3.55, 3.05)
+fascia = d_fascia() | mat("brand_green", color=(0.14, 0.70, 0.36), roughness=0.5)
+def d_flutes(n=16) = union([box(0.06, 0.06, 0.62) | bevel(all, 0.015, segs=1) | move(hx0+0.2+k*(XE-hx0-0.4)/(n-1), 3.38, 3.05) for k in range(n)])
+flutes = d_flutes(16) | mat("brand_light", color=(0.55, 0.82, 0.40), roughness=0.5)
+def d_plate() = box(2.5, 0.08, 0.56) | bevel(all, 0.03, segs=1) | move(dcx, 3.35, 3.05)
+plate = d_plate() | mat("sign_cream", color=(0.99, 0.96, 0.86), roughness=0.5)
+def d_letters() = union([box(0.17, 0.06, 0.28+0.08*sin(k*2.3)) | bevel(all, 0.02, segs=1) | move(dcx-0.96+k*0.32, 3.3, 3.05) for k in range(7)])
+letters = d_letters() | mat("brand_dark", color=(0.10, 0.42, 0.28), roughness=0.5)
+def d_apple(x=0, z=0, r=0.34) = sphere(r, segs=14, rings=10) | scale(1, 0.62, 0.95) | move(x, 3.28, z)
+apple = d_apple(dcx-1.72, 3.05) | mat("apple_red", color=(0.93, 0.25, 0.26), roughness=0.4)
+apple_leaf = sphere(0.12, segs=10, rings=6) | scale(1.3, 0.5, 0.6) | rot(0, 25, 0) | move(dcx-1.60, 3.28, 3.40) | mat("leaf", color=(0.38, 0.72, 0.28), roughness=0.8)
+apple_stem = box(0.04, 0.04, 0.1) | move(dcx-1.72, 3.28, 3.38) | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+def d_post(x=0) = cyl(0.09, 2.45, segs=10, at=(x, 3.53, 1.225)) | add(cyl(0.15, 0.06, segs=10, at=(x, 3.53, 0.03)))
+posts = union([d_post(hx0+0.35), d_post(XE-0.3)]) | mat("steel", color=(0.66, 0.68, 0.72), roughness=0.3, metallic=0.8)
+
+# ---------------------------------------------------------------- roof: chunky parapet, membrane, skylights, plant
+def d_ring(w=1, d=1, h=1, t=0.2) = box(w, d, h) | bevel(all, 0.05, segs=2) | cut(box(w-2*t, d-2*t, h), at=(0, 0, 0.1))
+def d_parapet() = d_ring(XE-hx0+0.1, hy1-hy0+0.1, 0.5, 0.22) | move((hx0+XE)/2, ym, H+0.15)
+parapet = d_parapet() | mat("plaster", color=(0.97, 0.95, 0.90), roughness=0.75)
+def d_membrane() = box(XE-hx0-0.5, hy1-hy0-0.5, 0.05) | move((hx0+XE)/2, ym, H+0.025)
+membrane = d_membrane() | mat("membrane", color=(0.60, 0.68, 0.64), roughness=0.9)
+def d_skyf(x=0) = box(0.9, 0.6, 0.26) | bevel(all, 0.04, segs=1) | move(x, 5.5, H+0.13)
+def d_skyg(x=0) = box(0.74, 0.5, 0.06) | rot(12, 0, 0) | move(x, 5.5, H+0.31)
+skylight_frames = union([d_skyf(1.2), d_skyf(2.3)]) | mat("window_white", color=(0.99, 0.98, 0.95), roughness=0.45)
+skylight_glass = union([d_skyg(1.2), d_skyg(2.3)]) | mat("glass", color=(0.55, 0.78, 0.95), roughness=0.08, metallic=0.1)
+hut = box(1.2, 0.7, 0.9) | bevel(all, 0.05, segs=2) | move(1.5, 4.7, H+0.45) | mat("plaster", color=(0.97, 0.95, 0.90), roughness=0.75)
+hut_lid = box(1.3, 0.8, 0.1) | bevel(all, 0.03, segs=1) | move(1.5, 4.7, H+0.95) | mat("lid", color=(0.46, 0.52, 0.56), roughness=0.7)
+hut_door = box(0.36, 0.06, 0.64) | bevel(all, 0.015, segs=1) | move(1.5, 4.33, H+0.37) | mat("door_steel", color=(0.30, 0.36, 0.48), roughness=0.5, metallic=0.4)
+def d_ac(x=0, y=0) = box(0.85, 0.65, 0.62) | bevel(all, 0.05, segs=2) | move(x, y, H+0.31)
+def d_fan(x=0, y=0) = cyl(0.25, 0.06, segs=18, at=(x, y, H+0.65)) | add(torus(0.25, 0.03, segs=18) | move(x, y, H+0.66))
+ac = union([d_ac(4.3, 5.4), d_ac(2.7, 4.7)]) | mat("ac_grey", color=(0.80, 0.82, 0.84), roughness=0.6)
+ac_fans = union([d_fan(4.3, 5.4), d_fan(2.7, 4.7)]) | mat("fan_dark", color=(0.25, 0.25, 0.30), roughness=0.5, metallic=0.3)
+vent = box(0.34, 0.34, 0.75) | bevel(all, 0.04, segs=1) | move(3.3, 5.7, H+0.375) | add(cone(0.26, 0.14, 0.16, segs=10) | move(3.3, 5.7, H+0.83))
+  | mat("ac_grey", color=(0.80, 0.82, 0.84), roughness=0.6)
+
+# ---------------------------------------------------------------- the living green wall on the visible side wall, a wooden trough at its foot
+def d_gback(ya=3.95, yb=5.9, za=0.5, zb=3.0) = box(0.1, yb-ya, zb-za) | bevel(all, 0.03, segs=1) | move(XE+0.05, (ya+yb)/2, (za+zb)/2)
+def d_gleaf(par=0, ya=3.95, yb=5.9, za=0.5, zb=3.0, ny=7, nzh=5) = union([union([sphere(0.28, segs=8, rings=6) | scale(0.5, 1.0, 0.85) | move(XE+0.1, ya+(i+0.5+0.5*par)*(yb-ya)/(ny+0.5)+0.06*sin(i*2.7+j*1.9+par), za+(2*j+0.5+par)*(zb-za)/(2*nzh)+0.05*sin(i*1.3+j*3.1)) for i in range(ny)]) for j in range(nzh)])
+def d_gflow(ya=3.95, yb=5.9, za=0.5, zb=3.0) = union([union([sphere(0.09, segs=8, rings=5) | move(XE+0.21, ya+(yb-ya)*(0.5+0.44*sin(i*4.1+j*2.0)), za+(zb-za)*(0.5+0.44*sin(i*2.3+j*5.1+1))) for i in range(4)]) for j in range(3)])
+gw_back = d_gback() | mat("wall_back", color=(0.14, 0.42, 0.22), roughness=0.9)
+gw_leaf_a = d_gleaf(0) | mat("leaf_a", color=(0.30, 0.68, 0.28), roughness=0.8)
+gw_leaf_b = d_gleaf(1) | mat("leaf_b", color=(0.20, 0.55, 0.26), roughness=0.8)
+gw_flower = d_gflow() | mat("bloom_red", color=(0.93, 0.25, 0.26), roughness=0.6)
+def d_trough() = box(0.26, hy1-hy0-0.15, 0.42) | bevel(all, 0.04, segs=2) | move(XE+0.13, ym-0.05, 0.21)
+trough = d_trough() | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+def d_soil() = box(0.2, hy1-hy0-0.3, 0.05) | move(XE+0.13, ym-0.05, 0.43)
+soil = d_soil() | mat("soil", color=(0.35, 0.24, 0.18), roughness=1)
+
+# ---------------------------------------------------------------- front props: crates of fruit, a flower bucket, an A-board, bottle banks
+def d_crate(x=0, z=0) = box(0.42, 0.42, 0.5) | bevel(all, 0.05, segs=2) | rot(0, 0, 4*sin(x*7+z)) | move(x, 3.72, 0.25+z)
+crates = union([d_crate(0.67), d_crate(1.1), d_crate(1.53)]) | mat("wood_light", color=(0.74, 0.52, 0.30), roughness=0.75)
+def d_fruit(x=0, z=0) = union([sphere(0.1, segs=8, rings=6) | move(x+0.11*cos(k*1.57+0.8), 3.72+0.11*sin(k*1.57+0.8), 0.55+z) for k in range(4)])
+fruit_red = union([d_fruit(0.67), d_fruit(1.53)]) | mat("good_red", color=(0.92, 0.26, 0.24), roughness=0.55)
+fruit_green = d_fruit(1.1) | mat("good_green", color=(0.40, 0.72, 0.30), roughness=0.55)
+bucket = cyl(0.2, 0.4, segs=14, at=(2.05, 3.6, 0.2)) | bevel(all, 0.03, segs=1) | mat("bucket", color=(0.44, 0.50, 0.58), roughness=0.4, metallic=0.5)
+bucket_flowers = [sphere(0.1, segs=8, rings=6, at=(2.05+0.1*cos(k*2.1), 3.6+0.1*sin(k*2.1), 0.5+0.04*k)) for k in range(3)]
+  | mat("bloom_pink", color=(0.95, 0.52, 0.65), roughness=0.6)
+bucket_leaves = [sphere(0.12, segs=8, rings=6, at=(2.05+0.12*cos(k*2.1+1), 3.6+0.12*sin(k*2.1+1), 0.44)) | scale(1, 1, 0.7) | move(0, 0, 0.1) for k in range(3)]
+  | mat("leaf", color=(0.38, 0.72, 0.28), roughness=0.8)
+def d_abx() = dcx+1.3
+def d_aboard() = box(0.8, 0.07, 1.0) | bevel(all, 0.03, segs=1) | rot(-8, 0, 0) | move(d_abx(), 3.55, 0.55)
+def d_aframe() = box(0.9, 0.09, 1.1) | bevel(all, 0.03, segs=1) | cut(box(0.72, 0.3, 0.92)) | rot(-8, 0, 0) | move(d_abx(), 3.55, 0.55)
+def d_aleg() = box(0.8, 0.05, 1.0) | rot(8, 0, 0) | move(d_abx(), 3.8, 0.5)
+aboard = d_aboard() | mat("slate", color=(0.17, 0.17, 0.20), roughness=0.8)
+aboard_frame = union([d_aframe(), d_aleg()]) | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+def d_chalk() = union([box(0.14, 0.03, 0.2+0.06*sin(k*2.0)) | bevel(all, 0.01, segs=1) | rot(-8, 0, 0) | move(d_abx()-0.28+k*0.14, 3.50, 0.78) for k in range(5)])
+aboard_chalk = d_chalk() | mat("sign_cream", color=(0.99, 0.96, 0.86), roughness=0.5)
+def d_bank(x=0, y=0) = box(0.55, 0.5, 0.9) | bevel(all, 0.07, segs=2) | rot(0, 0, 4*sin(x)) | move(x, y, 0.45)
+bank_green = d_bank(5.45, 2.95) | mat("brand_green", color=(0.14, 0.70, 0.36), roughness=0.5)
+bank_grey = d_bank(6.0, 2.95) | mat("bank_grey", color=(0.60, 0.62, 0.68), roughness=0.5)
+bank_holes = [cyl(0.1, 0.06, segs=14, axis=y, at=(5.45, 2.68, 0.62)), cyl(0.1, 0.06, segs=14, axis=y, at=(6.0, 2.68, 0.62))]
+  | mat("rubber", color=(0.22, 0.20, 0.26), roughness=0.9)
+
+# ---------------------------------------------------------------- trolley shelter on the verge, a shrub on the island
+def d_trolley(k=0) = box(0.52, 0.27, 0.75) | bevel(all, 0.05, segs=2) | rot(0, 0, 3*sin(k*2.6)) | move(0.65, 1.65+k*0.28, 0.45)
+trolleys = union([d_trolley(k) for k in range(5)]) | mat("trolley", color=(0.62, 0.66, 0.72), roughness=0.4, metallic=0.5)
+trolley_posts = [cyl(0.06, 1.7, segs=8, at=(0.25, 1.4, 0.85)), cyl(0.06, 1.7, segs=8, at=(1.05, 1.4, 0.85)), cyl(0.06, 1.7, segs=8, at=(0.25, 3.0, 0.85)), cyl(0.06, 1.7, segs=8, at=(1.05, 3.0, 0.85))]
+  | mat("steel", color=(0.66, 0.68, 0.72), roughness=0.3, metallic=0.8)
+shelter_roof = box(1.0, 1.9, 0.12) | bevel(all, 0.04, segs=2) | move(0.65, 2.2, 1.76) | mat("brand_green", color=(0.14, 0.70, 0.36), roughness=0.5)
+shelter_ribs = union([box(0.07, 1.85, 0.05) | move(0.25+0.15*k, 2.2, 1.84) for k in range(6)]) | mat("brand_light", color=(0.55, 0.82, 0.40), roughness=0.5)
+shrub = [sphere(0.4, segs=12, rings=8, at=(5.6, 1.2, 0.4)), sphere(0.3, segs=12, rings=8, at=(5.95, 1.1, 0.3)), sphere(0.26, segs=12, rings=8, at=(5.4, 0.85, 0.28))]
+  | mat("shrub", color=(0.33, 0.66, 0.28), roughness=0.85)

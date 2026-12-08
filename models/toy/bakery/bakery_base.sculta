@@ -1,0 +1,143 @@
+# bakery (cream variant), stylized toy version: the L1 corner shop. L2 is a layer evaluated on top of this file:
+#   cat bakery_base.sculta bakery_L2.sculta | sculta eval --scene -
+# One storey of peach plaster under an oversized terracotta tile gable (ridge along x), a projecting display bay full of
+# loaves and cakes, a striped awning, a BAKERY fascia board, a glass shop door, a wall lantern, a brick oven chimney on the
+# gable side (the focal feature), a bakehouse window with the oven glowing, a roof flue, bread crates, a wheelie bin and the
+# gilt bread medallion on its iron arm. Source: art/tools/isokit/buildings/bakery_hd.py. Z up, the front faces -y, metres.
+# Body x 0..L, y 0..D; the 2 x 2 cell lot (4.267 m square) spans x -0.3..3.97, y -1.2..3.07, top at z = 0.
+# Roof, walls, chimney, flue and medallion are functions of the wall height W so that L2 can regrow them.
+
+L = 3.3
+D = 2.4
+F = 0.30
+W1 = 2.7
+R = 1.4
+oe = 0.18
+o = 0.38
+ts = 0.12
+s = R/(D/2)
+th = atan(s)*180/pi
+Ls = (D/2+oe)/cos(atan(s))
+nr = 6
+tw = (L+2*o)/7
+rc = 0.1
+c = 4.2667
+
+# ---------------------------------------------------------------- foundation: big uneven stones on a dark mortar core
+core = box(L+0.1, D+0.1, F-0.04, at=(L/2, D/2, (F-0.04)/2)) | mat("mortar", color=(0.36, 0.33, 0.33), roughness=0.95)
+def fstone(i=0, n=6, ln=3.2, side=0) = box(ln/n-0.03, 0.36, F+0.04*sin(i*2.1+side)-0.02) | bevel(all, 0.07, segs=2)
+  | rot(0, 2*sin(i*3.1+side), 3*sin(i*1.7+side*2)) | move(-ln/2+(i+0.5)*ln/n, 0, (F+0.04*sin(i*2.1+side)-0.02)/2)
+def frow(a=0, n=6, ln=3.2, side=0) = union([fstone(2*k+a, n, ln, side) for k in range(n/2)])
+stones_a = [frow(0, 8, L+0.2, 0) | move(L/2, -0.04, 0), frow(0, 8, L+0.2, 1) | rot(0,0,180) | move(L/2, D+0.04, 0), frow(0, 6, D-0.3, 2) | rot(0,0,90) | move(L+0.04, D/2, 0), frow(0, 6, D-0.3, 3) | rot(0,0,-90) | move(-0.04, D/2, 0)]
+  | mat("stone_sand", color=(0.80, 0.72, 0.58), roughness=0.85)
+stones_b = [frow(1, 8, L+0.2, 0) | move(L/2, -0.04, 0), frow(1, 8, L+0.2, 1) | rot(0,0,180) | move(L/2, D+0.04, 0), frow(1, 6, D-0.3, 2) | rot(0,0,90) | move(L+0.04, D/2, 0), frow(1, 6, D-0.3, 3) | rot(0,0,-90) | move(-0.04, D/2, 0)]
+  | mat("stone_grey", color=(0.62, 0.62, 0.66), roughness=0.85)
+
+# ---------------------------------------------------------------- peach plaster body with a gable; openings recessed
+def wallsolid(W) = box(L, D, W-F+0.1, at=(L/2, D/2, (W+F-0.1)/2)) | bevel(all, 0.06, segs=2)
+  | add(extrude2d([(-W+0.05,0.02), (-W+0.05,D-0.02), (-(W+R-0.05),D/2)], 0.03, L-0.03) | rot(0,90,0))
+def lowerholes() = union([box(0.8, 0.4, 1.62, at=(0.75, 0, F+0.81)), box(1.4, 0.5, 1.02, at=(2.35, 0, 1.29)), box(2*rc, 0.8, 0.9, at=(L, 0.95, 1.45))])
+walls = wallsolid(W1) | cut(lowerholes()) | mat("plaster", color=(1.0, 0.82, 0.62), roughness=0.75)
+
+# ---------------------------------------------------------------- oversized terracotta roof: underlay, chunky staggered tiles in two tones, ridge roll, bargeboards
+def under(W) = extrude2d([(-(W-s*oe),-oe), (-(W+R),D/2), (-(W-s*oe),D+oe), (-(W-s*oe+ts),D+oe), (-(W+R+ts),D/2), (-(W-s*oe+ts),-oe)], -o, L+o) | rot(0,90,0)
+def tile(i=0, j=0, off=0, side=1, W=2.7) = box(tw-0.02, 1.45*Ls/nr, 0.11) | bevel(all, 0.035, segs=2)
+  | rot(0, 0, 1.2*sin(i*1.7+j*2.3+side)) | rot(side*th + 1.2*sin(i*2.9+j*1.3), 0, 0)
+  | move(-o+(i+0.5+off)*tw, D/2-side*(D/2+oe)*(1-(j+0.5)/nr), W+R-s*(D/2+oe)*(1-(j+0.5)/nr)+ts+0.07+0.012*j)
+def trow(j=0, a=0, n=4, side=1, W=2.7) = union([tile(2*k+a, j, 0.12*cos(j*pi), side, W) for k in range(n)])
+def ridgeroll(W) = cyl(0.17, L+2*o+0.06, segs=10, axis=x, at=(L/2, D/2, W+R+ts+0.14)) | bevel(all, 0.04, segs=2)
+def bargeboards(W) = [extrude2d([(-(W-s*oe-0.16),-oe-0.02), (-(W+R-0.16),D/2), (-(W-s*oe-0.16),D+oe+0.02), (-(W-s*oe+0.06),D+oe+0.02), (-(W+R+0.06),D/2), (-(W-s*oe+0.06),-oe-0.02)], -o-0.04+k*(L+2*o-0.06), -o+0.06+k*(L+2*o-0.06)) | rot(0,90,0) | bevel(all, 0.03, segs=1) for k in range(2)]
+roof_under = under(W1) | mat("roof_under", color=(0.55, 0.22, 0.14), roughness=0.8)
+tiles_a = [trow(j, 0, 4, 1, W1) for j in range(nr)] | add([trow(j, 0, 4, -1, W1) for j in range(nr)])
+  | mat("clay_tile", color=(0.85, 0.42, 0.22), roughness=0.55)
+tiles_b = [trow(j, 1, 3, 1, W1) for j in range(nr)] | add([trow(j, 1, 3, -1, W1) for j in range(nr)])
+  | mat("clay_tile_warm", color=(0.93, 0.52, 0.26), roughness=0.55)
+ridge = ridgeroll(W1) | mat("ridge_tile", color=(0.68, 0.28, 0.17), roughness=0.6)
+barge = bargeboards(W1) | mat("wood_dark", color=(0.40, 0.23, 0.13), roughness=0.7)
+
+# ---------------------------------------------------------------- the oven chimney (focal): fat red brick stack on the gable side, brick courses, a stone cap
+def chimney_body(H) = box(0.78, 0.78, H) | bevel(all, 0.07, segs=2) | move(L+0.24, 1.9, H/2)
+  | add([box(0.85, 0.85, 0.12) | bevel(all, 0.03, segs=1) | rot(0, 0, 1.2*sin(k*2.1)) | move(L+0.24, 1.9, 0.9+k*0.8) for k in range(floor(H/0.8)-1)])
+def chimney_capf(H) = box(0.96, 0.96, 0.18) | bevel(all, 0.05, segs=2) | move(L+0.24, 1.9, H+0.03)
+chimney = chimney_body(W1+R+0.3) | mat("chimney_brick", color=(0.78, 0.33, 0.24), roughness=0.75)
+chimney_cap = chimney_capf(W1+R+0.3) | mat("stone_grey", color=(0.62, 0.62, 0.66), roughness=0.85)
+
+# the roof extract flue with a cowl on the back slope
+def fluepipe(W) = cyl(0.09, 1.3, segs=12) | bevel(all, 0.02, segs=1) | move(2.4, 1.85, W+R-s*0.65+0.7)
+def fluecowl(W) = cone(0.19, 0.04, 0.22, segs=12) | move(2.4, 1.85, W+R-s*0.65+1.45)
+flue = fluepipe(W1) | mat("flue_metal", color=(0.62, 0.65, 0.70), roughness=0.4, metallic=0.7)
+flue_top = fluecowl(W1) | mat("iron", color=(0.20, 0.18, 0.20), roughness=0.5, metallic=0.6)
+
+# ---------------------------------------------------------------- windows: chunky white frames (house conventions), stone sills
+def wglass(w=0.80, h=0.85) = box(w, 0.03, h, at=(0, rc-0.02, 0)) | bevel(all, 0.01, segs=1)
+def wframe(w=0.80, h=0.85) = union([box(w, 0.08, 0.1, at=(0, rc-0.05, h/2-0.05)), box(w, 0.08, 0.1, at=(0, rc-0.05, -h/2+0.05)), box(0.1, 0.08, h, at=(-w/2+0.05, rc-0.05, 0)), box(0.1, 0.08, h, at=(w/2-0.05, rc-0.05, 0)), box(0.07, 0.07, h, at=(0, rc-0.05, 0)), box(w, 0.07, 0.07, at=(0, rc-0.05, 0))]) | bevel(all, 0.02, segs=1)
+def wsill(w=0.80, h=0.85) = box(w+0.2, 0.26, 0.1, at=(0, -0.05, -h/2-0.05)) | bevel(all, 0.035, segs=2)
+# the side bakehouse window (+x face): dark glass, the oven mouth glowing orange low in it
+oven_glass = wglass(0.80, 0.90) | rot(0,0,90) | move(L, 0.95, 1.45) | mat("oven_glass", color=(0.16, 0.18, 0.32), roughness=0.08, metallic=0.1)
+oven_frame = wframe(0.80, 0.90) | rot(0,0,90) | move(L, 0.95, 1.45) | mat("window_white", color=(0.99, 0.98, 0.95), roughness=0.45)
+oven_sill = wsill(0.80, 0.90) | rot(0,0,90) | move(L, 0.95, 1.45) | mat("stone_sand", color=(0.80, 0.72, 0.58), roughness=0.85)
+oven_glow = box(0.03, 0.30, 0.34) | bevel(all, 0.012, segs=1) | move(L-0.065, 0.95, 1.22) | mat("oven_glow", color=(1.0, 0.60, 0.18), emissive=(1.0, 0.45, 0.1), roughness=0.4)
+
+# ---------------------------------------------------------------- the glass shop door: aluminium frame, blue glass, centre rail, brass handle, two stone steps
+door_frame = union([box(0.8, 0.08, 0.1, at=(0.75, 0.14, F+1.57)), box(0.1, 0.08, 1.62, at=(0.40, 0.14, F+0.81)), box(0.1, 0.08, 1.62, at=(1.10, 0.14, F+0.81)), box(0.7, 0.08, 0.07, at=(0.75, 0.14, F+0.62)), box(0.06, 0.08, 1.0, at=(0.75, 0.14, F+1.12))]) | bevel(all, 0.015, segs=1)
+  | mat("aluminium", color=(0.72, 0.76, 0.82), roughness=0.3, metallic=0.8)
+door_glass = box(0.60, 0.03, 1.40, at=(0.75, 0.13, F+0.88)) | bevel(all, 0.01, segs=1) | mat("glass", color=(0.55, 0.78, 0.95), roughness=0.08, metallic=0.1)
+door_handle = box(0.04, 0.05, 0.4) | bevel(all, 0.015, segs=1) | move(0.88, 0.06, F+0.9) | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+steps = box(1.0, 0.42, 0.15) | bevel(all, 0.05, segs=2) | rot(0, 0, 1.5) | move(0.75, -0.34, 0.075)
+  | add(box(0.9, 0.3, 0.15) | bevel(all, 0.05, segs=2) | rot(0, 0, -1) | move(0.75, -0.16, 0.225))
+  | mat("stone_grey", color=(0.62, 0.62, 0.66), roughness=0.85)
+
+# ---------------------------------------------------------------- the display bay: tiled stall riser, a sill shelf, white frame bars, warm interior, loaves and cakes
+riser = box(1.62, 0.40, 0.62) | bevel(all, 0.06, segs=2) | move(2.35, -0.14, 0.31) | mat("tile_cream", color=(0.96, 0.92, 0.82), roughness=0.5)
+riser_cap = box(1.70, 0.46, 0.09) | bevel(all, 0.035, segs=2) | move(2.35, -0.15, 0.665) | mat("stone_sand", color=(0.80, 0.72, 0.58), roughness=0.85)
+bay_frame = union([box(1.5, 0.09, 0.11, at=(2.35, 0.02, 1.79)), box(0.11, 0.09, 1.02, at=(1.65, 0.02, 1.29)), box(0.11, 0.09, 1.02, at=(3.05, 0.02, 1.29)), box(0.07, 0.07, 1.02, at=(2.12, 0.02, 1.29)), box(0.07, 0.07, 1.02, at=(2.58, 0.02, 1.29)), box(1.5, 0.07, 0.07, at=(2.35, 0.02, 1.62))]) | bevel(all, 0.02, segs=1)
+  | mat("window_white", color=(0.99, 0.98, 0.95), roughness=0.45)
+bay_glass = box(1.3, 0.03, 0.17, at=(2.35, 0.0, 1.70)) | mat("glass", color=(0.55, 0.78, 0.95), roughness=0.08, metallic=0.1)
+bay_back = box(1.4, 0.03, 1.02, at=(2.35, 0.27, 1.29)) | mat("interior_glow", color=(1.0, 0.86, 0.55), roughness=0.9)
+shelf = box(1.40, 0.24, 0.06, at=(2.35, 0.14, 1.20)) | bevel(all, 0.015, segs=1) | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+loaves = [sphere(0.12, segs=10, rings=6) | scale(1.5, 0.9, 0.75) | rot(0, 0, 8*sin(k*2.3)) | move(1.86+k*0.31, 0.14, 1.30) for k in range(4)]
+  | mat("bread", color=(0.80, 0.50, 0.22), roughness=0.6)
+cakes = [cyl(0.13, 0.15, segs=14) | bevel(all, 0.02, segs=1) | move(1.88+k*0.46, 0.14, 0.89) for k in range(3)]
+  | mat("cake_pink", color=(0.96, 0.52, 0.62), roughness=0.5)
+icing = [cyl(0.11, 0.05, segs=14) | move(1.88+k*0.46, 0.14, 1.005) for k in range(3)]
+  | mat("icing", color=(0.99, 0.97, 0.90), roughness=0.4)
+cherries = [sphere(0.035, segs=8, rings=5) | move(1.88+k*0.46, 0.14, 1.06) for k in range(3)]
+  | mat("bloom_red", color=(0.93, 0.25, 0.26), roughness=0.5)
+buns = [sphere(0.075, segs=8, rings=5) | move(2.13+k*0.46, 0.18, 0.84+0.0*k) for k in range(2)]
+  | mat("bun_gold", color=(0.97, 0.76, 0.30), roughness=0.5)
+
+# ---------------------------------------------------------------- fascia board with the BAKERY letters, a striped awning with a scalloped hem, the pier lantern
+fascia = box(3.5, 0.20, 0.42) | bevel(all, 0.045, segs=2) | rot(0.6, 0, 0) | move(L/2, -0.10, 2.19) | mat("fascia", color=(0.62, 0.27, 0.16), roughness=0.6)
+letters = text3d("BAKERY", height=0.27, depth=0.07) | rot(90, 0, 0) | move(L/2+0.02, -0.2, 2.23) | mat("letters", color=(0.99, 0.92, 0.78), roughness=0.5)
+def stripe(k) = extrude2d([(-1.98, 0), (-1.58, -0.62), (-1.46, -0.62), (-1.86, 0)], 1.55+k*0.2, 1.55+(k+1)*0.2-0.012) | rot(0,90,0) | bevel(all, 0.012, segs=1)
+def hem(k) = box(0.19, 0.08, 0.26) | bevel(all, 0.035, segs=2) | rot(0, 0, 1.2*sin(k*2.3)) | move(1.55+(k+0.5)*0.2, -0.62, 1.40)
+awning_a = [stripe(2*k) for k in range(4)] | add([hem(2*k) for k in range(4)]) | mat("awning_terracotta", color=(0.85, 0.40, 0.24), roughness=0.6)
+awning_b = [stripe(2*k+1) for k in range(4)] | add([hem(2*k+1) for k in range(4)]) | mat("awning_cream", color=(1.0, 0.93, 0.80), roughness=0.6)
+lantern = box(0.15, 0.15, 0.26) | bevel(all, 0.03, segs=1) | move(1.40, -0.12, 1.50) | add(box(0.06, 0.12, 0.05, at=(1.40, -0.05, 1.42)))
+  | mat("iron", color=(0.20, 0.18, 0.20), roughness=0.5, metallic=0.6)
+lantern_cap = cone(0.13, 0.04, 0.10, segs=4) | rot(0,0,45) | move(1.40, -0.12, 1.69) | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+lantern_glass = box(0.10, 0.10, 0.20, at=(1.40, -0.12, 1.50)) | mat("lantern_glow", color=(1.0, 0.85, 0.45), emissive=(1.0, 0.75, 0.3), roughness=0.2)
+
+# ---------------------------------------------------------------- the gilt bread medallion on a wrought-iron arm at the front corner (the touch)
+def medalI(z) = box(0.58, 0.06, 0.06, at=(L+0.29, 0.30, z)) | bevel(all, 0.015, segs=1) | add(box(0.05, 0.05, 0.26, at=(L+0.53, 0.30, z-0.14)))
+  | add(box(0.06, 0.06, 0.26) | rot(0, 40, 0) | move(L+0.12, 0.30, z-0.12))
+def medalG(z) = cyl(0.22, 0.07, segs=24, axis=x) | bevel(all, 0.015, segs=1) | move(L+0.50, 0.30, z-0.46)
+def medalB(z) = sphere(0.10, segs=10, rings=6) | scale(0.8, 1.4, 1.0) | move(L+0.56, 0.30, z-0.46)
+medal_iron = medalI(1.95) | mat("iron", color=(0.20, 0.18, 0.20), roughness=0.5, metallic=0.6)
+medal_gold = medalG(1.95) | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+medal_bread = medalB(1.95) | mat("bread", color=(0.80, 0.50, 0.22), roughness=0.6)
+
+# ---------------------------------------------------------------- props: wheelie bin in the side passage, stacked bread crates with loaves, paving slabs, the lawn lot
+bin = box(0.40, 0.42, 0.82) | bevel(all, 0.06, segs=2) | move(L+0.46, 1.0, 0.41) | mat("bin_dark", color=(0.24, 0.22, 0.30), roughness=0.6)
+bin_lid = box(0.46, 0.48, 0.08) | bevel(all, 0.03, segs=1) | move(L+0.46, 1.0, 0.86) | mat("bin_lid", color=(0.32, 0.30, 0.40), roughness=0.6)
+def crateb(z) = box(0.50, 0.40, 0.26) | bevel(all, 0.045, segs=2) | rot(0, 0, 10*sin(z*7)) | move(3.60, -0.85, z+0.13)
+crates = crateb(0.0) | add(crateb(0.26)) | mat("wood_light", color=(0.74, 0.52, 0.30), roughness=0.75)
+crate_slats = [box(0.40, 0.04, 0.05) | move(3.60, -1.07, 0.10+k*0.26) for k in range(2)] | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+crate_loaves = [sphere(0.10, segs=10, rings=6) | scale(1.4, 0.9, 0.75) | rot(0, 0, 14*sin(k*3.1)) | move(3.47+k*0.2, -0.85, 0.57) for k in range(2)]
+  | mat("bread", color=(0.80, 0.50, 0.22), roughness=0.6)
+slabs_a = [box(0.78, 0.42, 0.05) | bevel(all, 0.012, segs=1) | rot(0, 0, 1.5*sin(i*2.3)) | move(0.41+0.82*i, -0.62, 0.025) for i in range(4)]
+  | mat("concrete", color=(0.80, 0.78, 0.74), roughness=0.9)
+slabs_b = [box(0.78, 0.42, 0.05) | bevel(all, 0.012, segs=1) | rot(0, 0, 1.5*sin(i*1.7+1)) | move(0.41+0.82*i+0.2, -1.06, 0.025) for i in range(4)]
+  | mat("concrete_dark", color=(0.72, 0.70, 0.66), roughness=0.9)
+lot = box(c, c, 0.14) | bevel(top_rim, 0.05, segs=2) | move(-0.30+c/2, -1.2+c/2, -0.07)
+  | mat("grass", color=(0.50, 0.82, 0.32), roughness=0.9)

@@ -1,0 +1,110 @@
+# convenience_store (blue) L2, stylized: a layer on top of convenience_store_base.sculta
+#   cat convenience_store_base.sculta convenience_store_L2.sculta | sculta eval --scene -
+# The same shop grown: a raised parapet with a blue band, a taller pinstriped fascia, a packaged rooftop unit,
+# an ice merchandiser and two newspaper boxes at the door, a SHOP board on the side street, a pole sign at the
+# front-left lot corner, blinds in the office windows, an alarm box, a painted service door at the rear with the
+# bins and delivery crates moved round to it. The L1 parapet, fascia, neon and front bins go.
+
+del("parapet")
+del("coping")
+del("fascia")
+del("fascia_trim")
+del("sign_text")
+del("sign_discs")
+del("neon")
+del("duct")
+del("bin_green")
+del("bin_slate")
+
+FH2 = 1.05
+
+# ---------------------------------------------------------------- raised parapet with a blue band and a wide coping
+ph2 = 0.52
+parapet = box(W, 0.22, ph2) | bevel(all, 0.04, segs=1) | move(3.2, yB-0.11, H+ph2/2)
+  | add(box(0.22, Dp, ph2) | bevel(all, 0.04, segs=1) | move(X0+0.11, 2.5, H+ph2/2))
+  | add(box(0.22, Dp, ph2) | bevel(all, 0.04, segs=1) | move(X1-0.11, 2.5, H+ph2/2))
+  | mat("plaster", color=(0.97, 0.93, 0.85), roughness=0.75)
+parapet_band = box(W+0.03, 0.25, 0.16) | bevel(all, 0.03, segs=1) | move(3.2, yB-0.11, H+0.2)
+  | add(box(0.25, Dp, 0.16) | bevel(all, 0.03, segs=1) | move(X0+0.11, 2.5, H+0.2))
+  | add(box(0.25, Dp, 0.16) | bevel(all, 0.03, segs=1) | move(X1-0.11, 2.5, H+0.2))
+  | mat("band_blue", color=(0.04, 0.56, 0.95), roughness=0.5)
+coping = box(W+0.06, 0.3, 0.07) | bevel(all, 0.02, segs=1) | move(3.2, yB-0.11, H+ph2+0.035)
+  | add(box(0.3, Dp, 0.07) | bevel(all, 0.02, segs=1) | move(X0+0.11, 2.5, H+ph2+0.035))
+  | add(box(0.3, Dp, 0.07) | bevel(all, 0.02, segs=1) | move(X1-0.11, 2.5, H+ph2+0.035))
+  | mat("coping", color=(0.62, 0.62, 0.66), roughness=0.85)
+
+# ---------------------------------------------------------------- taller pinstriped fascia, same blue and cream, discs and neon
+fascia = box(5.9, 0.26, FH2) | bevel(all, 0.05, segs=2) | move(3.2, yF-0.12, H+FH2/2-0.02)
+  | mat("sign_blue", color=(0.04, 0.56, 0.95), roughness=0.5)
+pins = [box(0.045, 0.28, FH2-0.2) | move(0.62+0.4*k, yF-0.12, H+FH2/2-0.02) for k in range(14)]
+  | mat("pinstripe", color=(0.55, 0.80, 1.0), roughness=0.5)
+fascia_trim = [box(5.9, 0.29, 0.08, at=(3.2, yF-0.12, H+FH2-0.06)), box(5.9, 0.29, 0.08, at=(3.2, yF-0.12, H+0.0)), box(0.08, 0.29, FH2, at=(0.29, yF-0.12, H+FH2/2-0.02)), box(0.08, 0.29, FH2, at=(6.11, yF-0.12, H+FH2/2-0.02))]
+  | mat("sign_cream", color=(0.98, 0.95, 0.88), roughness=0.5)
+sign_text = text3d("SHOP", height=0.62, depth=0.1) | rot(90, 0, 0) | scale(1.4, 1, 1) | move(3.2, yF-0.25, H+0.55)
+  | mat("sign_text", color=(0.99, 0.97, 0.92), roughness=0.4)
+sign_discs = [cyl(0.24, 0.07, segs=20, axis=y, at=(1.15+3.9*k, yF-0.27, H+0.55)) for k in range(2)]
+  | mat("sign_gold", color=(0.99, 0.80, 0.28), roughness=0.4)
+neon = box(5.5, 0.03, 0.05, at=(3.2, yF-0.26, H+0.1))
+  | mat("neon_pink", color=(1.0, 0.45, 0.75), emissive=(1.0, 0.35, 0.7), roughness=0.3)
+
+duct = box(0.32, 0.32, 1.1) | bevel(all, 0.05, segs=2) | rot(0, 0, 4) | move(5.55, 3.4, H+0.05+0.55)
+  | add(box(0.44, 0.44, 0.1) | bevel(all, 0.03, segs=2) | rot(0, 0, 4) | move(5.55, 3.4, H+0.05+1.15))
+  | mat("duct", color=(0.62, 0.66, 0.74), roughness=0.4, metallic=0.5)
+
+# ---------------------------------------------------------------- packaged rooftop unit on a kerb, big fan on top
+rtu_kerb = box(1.3, 0.85, 0.12) | bevel(all, 0.03, segs=1) | move(4.93, 2.3, H+0.05+0.06)
+  | mat("coping", color=(0.62, 0.62, 0.66), roughness=0.85)
+rtu = box(1.3, 0.85, 0.66) | bevel(all, 0.07, segs=2) | rot(0, 0, -2) | move(4.93, 2.3, H+0.17+0.33)
+  | add(box(0.5, 0.04, 0.3) | move(4.93, 1.86, H+0.17+0.33))
+  | mat("steel", color=(0.72, 0.76, 0.82), roughness=0.45, metallic=0.4)
+rtu_fan = cyl(0.3, 0.05, segs=24, at=(4.93, 2.3, H+0.17+0.68)) | mat("fan_dark", color=(0.20, 0.20, 0.24), roughness=0.5, metallic=0.5)
+rtu_ring = torus(0.33, 0.035, segs=24, at=(4.93, 2.3, H+0.17+0.68)) | mat("steel", color=(0.72, 0.76, 0.82), roughness=0.45, metallic=0.4)
+
+# ---------------------------------------------------------------- ice merchandiser against the glazing, two newspaper boxes right of the door
+freezer = box(1.0, 0.5, 1.05) | bevel(all, 0.07, segs=2) | rot(0, 0, -2) | move(2.0, 0.93, 0.525+0.06)
+  | mat("freezer_white", color=(0.96, 0.97, 0.99), roughness=0.4)
+freezer_lid = box(1.06, 0.56, 0.1) | bevel(all, 0.04, segs=2) | rot(0, 0, -2) | move(2.0, 0.93, 1.1+0.06)
+  | mat("freezer_blue", color=(0.04, 0.56, 0.95), roughness=0.5)
+freezer_glass = [box(0.38, 0.03, 0.6) | rot(0, 0, -2) | move(1.78+0.44*k, 0.67, 0.62+0.06) for k in range(2)]
+  | mat("glass", color=(0.55, 0.78, 0.95), roughness=0.08, metallic=0.1)
+freezer_ice = [box(0.14, 0.04, 0.14) | rot(0, 0, 15+20*k) | move(1.78+0.44*k, 0.65, 0.88+0.06) for k in range(2)]
+  | mat("ice", color=(0.99, 0.99, 1.0), roughness=0.3)
+def news(x=0, y=0) = box(0.3, 0.28, 0.9) | bevel(all, 0.05, segs=2) | rot(0, 0, 3*sin(x*3)) | move(x, y, 0.45+0.06)
+newsbox_yellow = news(4.95, 0.98) | mat("news_yellow", color=(0.98, 0.78, 0.25), roughness=0.5)
+newsbox_blue = news(5.4, 0.98) | mat("news_blue", color=(0.04, 0.56, 0.95), roughness=0.5)
+news_windows = [box(0.2, 0.03, 0.26) | move(4.95+0.45*k, 0.83, 0.7+0.06) for k in range(2)]
+  | mat("glass", color=(0.55, 0.78, 0.95), roughness=0.08, metallic=0.1)
+
+# ---------------------------------------------------------------- SHOP board on the side street, an alarm box, blinds in the side windows
+side_sign = box(0.22, 1.6, 0.72) | bevel(all, 0.05, segs=2) | move(X1+0.11, 2.4, H-0.2)
+  | mat("sign_blue", color=(0.04, 0.56, 0.95), roughness=0.5)
+side_trim = [box(0.25, 1.6, 0.06, at=(X1+0.11, 2.4, H+0.13)), box(0.25, 1.6, 0.06, at=(X1+0.11, 2.4, H-0.53))]
+  | mat("sign_cream", color=(0.98, 0.95, 0.88), roughness=0.5)
+side_text = text3d("SHOP", height=0.4, depth=0.08) | rot(90, 0, 0) | rot(0, 0, 90) | scale(1, 1.4, 1) | move(X1+0.22, 2.4, H-0.2)
+  | mat("sign_text", color=(0.99, 0.97, 0.92), roughness=0.4)
+alarm = box(0.12, 0.2, 0.26) | bevel(all, 0.03, segs=1) | move(X1+0.06, 1.65, H-0.1)
+  | mat("alarm_red", color=(0.93, 0.35, 0.18), roughness=0.5)
+blinds = [box(0.05, 0.76, 0.95) | move(X1-0.1, 3.0, 1.7) | mat("blinds", color=(0.88, 0.82, 0.62), roughness=0.8)]
+blind_slats = [box(0.06, 0.78, 0.035) | move(X1-0.09, 3.0, 1.28+0.12*k) for k in range(8)]
+  | mat("blind_slat", color=(0.70, 0.62, 0.42), roughness=0.8)
+
+# ---------------------------------------------------------------- the pole sign at the front-left lot corner: a flagged SHOP board on a steel pole
+pole = cyl(0.09, 5.3, segs=12, at=(0.28, 0.32, 2.65)) | add(cyl(0.2, 0.12, segs=12, at=(0.28, 0.32, 0.06))) | add(sphere(0.12, segs=10, rings=6, at=(0.28, 0.32, 5.34)))
+  | mat("pole_steel", color=(0.58, 0.62, 0.70), roughness=0.4, metallic=0.5)
+pole_board = box(1.4, 0.2, 0.78) | bevel(all, 0.05, segs=2) | move(1.0, 0.32, 4.85)
+  | mat("sign_blue", color=(0.04, 0.56, 0.95), roughness=0.5)
+pole_trim = [box(1.4, 0.23, 0.06, at=(1.0, 0.32, 5.21)), box(1.4, 0.23, 0.06, at=(1.0, 0.32, 4.49)), box(0.06, 0.23, 0.78, at=(0.33, 0.32, 4.85)), box(0.06, 0.23, 0.78, at=(1.67, 0.32, 4.85))]
+  | mat("sign_cream", color=(0.98, 0.95, 0.88), roughness=0.5)
+pole_text = text3d("SHOP", height=0.36, depth=0.07) | rot(90, 0, 0) | scale(1.1, 1, 1) | move(1.0, 0.22, 4.85)
+  | mat("sign_text", color=(0.99, 0.97, 0.92), roughness=0.4)
+
+# ---------------------------------------------------------------- the back: a painted service door, the bins and the delivery crates (round the back, out of view)
+service_door = box(0.95, 0.08, 2.0) | bevel(all, 0.03, segs=1) | move(4.8, yB+0.04, 1.0+0.0)
+  | mat("service_blue", color=(0.04, 0.56, 0.95), roughness=0.6)
+def bin2(x=0, y=0) = box(0.4, 0.42, 0.85) | bevel(all, 0.06, segs=2) | move(x, y, 0.425) | add(box(0.46, 0.48, 0.08) | bevel(all, 0.03, segs=1) | move(x, y, 0.89))
+bin_green = bin2(1.1, 4.02) | mat("bin_green", color=(0.20, 0.56, 0.42), roughness=0.6)
+bin_slate = bin2(1.6, 4.02) | mat("bin_slate", color=(0.30, 0.36, 0.48), roughness=0.6)
+delivery_red = box(0.45, 0.4, 0.4) | bevel(all, 0.04, segs=2) | rot(0, 0, 6) | move(3.9, 4.0, 0.2)
+  | mat("crate_red", color=(0.90, 0.28, 0.26), roughness=0.55)
+delivery_yellow = box(0.45, 0.4, 0.4) | bevel(all, 0.04, segs=2) | rot(0, 0, -8) | move(3.92, 4.0, 0.6)
+  | mat("crate_yellow", color=(0.98, 0.78, 0.25), roughness=0.55)

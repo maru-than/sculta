@@ -1,0 +1,113 @@
+# park, stylized toy version (green), lot 3 x 3 cells = 6.4 x 6.4 m, one level. Z up, front faces -y, metres.
+# From art/tools/isokit/buildings/park_hd.py: a lawn with concrete walks in from all four sides into a round brick
+# plaza, a ring of flowerbeds, an octagonal bandstand on a brick base (the focal feature: slate roof in stepped
+# courses, a cupola with a verdigris cap and a gilt ball), five chunky trees, a low clipped hedge all round open at
+# four gates between brick piers, four benches and two lamps. Chunky, bevelled, small sin() irregularities.
+# The lot spans (0,0)..(6.4,6.4); its top is at z = 0; the bandstand stands at the centre (3.2, 3.2).
+
+P = 2.1333
+K = 3.2
+R = 1.45
+Zb = 0.34
+Zd = 0.50
+Zp = 2.00
+
+def around(m=0, k=0) = m | move(-K, -K, 0) | rot(0, 0, 90*k) | move(K, K, 0)
+
+# ---------------------------------------------------------------- the lot: a lawn
+lot = box(6.4, 6.4, 0.14) | bevel(top_rim, 0.05, segs=2) | move(K, K, -0.07)
+  | mat("grass", color=(0.56, 0.86, 0.36), roughness=0.9)
+
+# ---------------------------------------------------------------- concrete walks in from the four gates, a concrete edging, the brick plaza
+walks = [box(6.4, 0.8, 0.06) | bevel(all, 0.02, segs=1) | move(K, K, 0.03), box(0.8, 6.4, 0.06) | bevel(all, 0.02, segs=1) | move(K, K, 0.03), cyl(2.17, 0.07, segs=32) | bevel(all, 0.02, segs=1) | move(K, K, 0.035)]
+  | mat("concrete", color=(0.80, 0.78, 0.74), roughness=0.9)
+plaza = cyl(2.05, 0.09, segs=32) | bevel(all, 0.02, segs=1) | move(K, K, 0.045)
+  | mat("brick_pavers", color=(0.86, 0.45, 0.32), roughness=0.85)
+plaza_ring = cyl(1.78, 0.10, segs=32) | cut(cyl(1.62, 0.4, segs=32)) | move(K, K, 0.05)
+  | mat("stone_sand", color=(0.80, 0.72, 0.58), roughness=0.85)
+
+# ---------------------------------------------------------------- the ring of flowerbeds around the plaza, split by the walks
+beds = cyl(2.62, 0.14, segs=40) | bevel(all, 0.03, segs=1) | cut(cyl(2.10, 0.6, segs=40)) | cut(box(7, 0.86, 1)) | cut(box(0.86, 7, 1)) | move(K, K, 0.07)
+  | mat("soil", color=(0.45, 0.30, 0.18), roughness=1)
+def ang(a=0) = a*pi/180
+def leaf_q(q=0) = union([sphere(0.22, segs=10, rings=7, at=(K+2.36*cos(ang(90*q+17+28*j)), K+2.36*sin(ang(90*q+17+28*j)), 0.28)) | scale(1, 1, 0.8) for j in range(3)])
+def red_q(q=0) = union([sphere(0.14, segs=10, rings=6, at=(K+2.37*cos(ang(90*q+17+28*j)), K+2.37*sin(ang(90*q+17+28*j)), 0.46+0.02*sin(90*q+17+28*j))) for j in range(3)])
+def yel_q(q=0) = union([sphere(0.12, segs=10, rings=6, at=(K+2.40*cos(ang(90*q+31+28*j)), K+2.40*sin(ang(90*q+31+28*j)), 0.40)) for j in range(2)])
+leaves = [leaf_q(q) for q in range(4)]
+  | mat("leaf", color=(0.38, 0.72, 0.28), roughness=0.8)
+blooms_red = [red_q(q) for q in range(4)]
+  | mat("bloom_red", color=(0.93, 0.25, 0.26), roughness=0.6)
+blooms_yellow = [yel_q(q) for q in range(4)]
+  | mat("bloom_yellow", color=(0.99, 0.80, 0.25), roughness=0.6)
+
+# ---------------------------------------------------------------- the bandstand: a brick base with a stone nosing, a timber deck, steps in front, eight white posts, a balustrade on seven sides, an octagonal slate roof in stepped courses, a cupola
+base = cyl(R+0.12, Zb, segs=8) | bevel(all, 0.05, segs=2) | rot(0, 0, 22.5) | move(K, K, Zb/2)
+  | mat("chimney_brick", color=(0.78, 0.33, 0.24), roughness=0.8)
+nosing = cyl(R+0.22, 0.08, segs=8) | bevel(all, 0.03, segs=1) | rot(0, 0, 22.5) | move(K, K, Zb+0.04)
+  | mat("stone_sand", color=(0.80, 0.72, 0.58), roughness=0.85)
+deck = cyl(R+0.02, 0.10, segs=8) | rot(0, 0, 22.5) | move(K, K, Zb+0.07)
+  | mat("wood_light", color=(0.74, 0.52, 0.30), roughness=0.7)
+steps = [box(1.00, 0.34, 0.16) | bevel(all, 0.04, segs=2) | rot(0, 0, 1.5) | move(K, K-R-0.30, 0.08), box(0.86, 0.30, 0.16) | bevel(all, 0.04, segs=2) | rot(0, 0, -1.2) | move(K, K-R-0.05, 0.24)]
+  | mat("stone_grey", color=(0.62, 0.62, 0.66), roughness=0.85)
+posts = [box(0.20, 0.20, 1.45) | bevel(all, 0.04, segs=2) | rot(0, 0, 0.8*sin(k*2.3)) | move(K+(R-0.03)*cos(ang(22.5+45*k)), K+(R-0.03)*sin(ang(22.5+45*k)), Zd+0.725) for k in range(8)]
+  | mat("window_white", color=(0.99, 0.98, 0.95), roughness=0.45)
+def rail_side(a=0) = union([box(1.00, 0.10, 0.12, at=(0, 0, 0.96)), box(1.00, 0.10, 0.10, at=(0, 0, 0.30)), box(0.12, 0.10, 0.84, at=(-0.30, 0, 0.62)), box(0.12, 0.10, 0.84, at=(0, 0, 0.62)), box(0.12, 0.10, 0.84, at=(0.30, 0, 0.62))]) | bevel(all, 0.02, segs=1) | rot(0, 0, a+90) | move(K+(R-0.03)*0.924*cos(ang(a)), K+(R-0.03)*0.924*sin(ang(a)), Zd)
+rails = [rail_side(-45), rail_side(0), rail_side(45), rail_side(90), rail_side(135), rail_side(180), rail_side(225)]
+  | mat("window_white", color=(0.99, 0.98, 0.95), roughness=0.45)
+beam = cyl(R+0.10, 0.20, segs=8) | bevel(all, 0.04, segs=2) | cut(cyl(R-0.16, 0.5, segs=8)) | rot(0, 0, 22.5) | move(K, K, Zd+1.45+0.10)
+  | mat("window_white", color=(0.99, 0.98, 0.95), roughness=0.45)
+roof = cone(1.82, 1.50, 0.50, segs=8) | rot(0, 0, 22.5) | move(K, K, Zp+0.25)
+  | add(cone(1.38, 1.04, 0.50, segs=8) | rot(0, 0, 22.5) | move(K, K, Zp+0.68))
+  | add(cone(0.94, 0.62, 0.50, segs=8) | rot(0, 0, 22.5) | move(K, K, Zp+1.11))
+  | add(cone(0.56, 0.30, 0.44, segs=8) | rot(0, 0, 22.5) | move(K, K, Zp+1.52))
+  | mat("slate", color=(0.38, 0.42, 0.62), roughness=0.5)
+cupola = cyl(0.30, 0.46, segs=8) | bevel(all, 0.04, segs=2) | rot(0, 0, 22.5) | move(K, K, Zp+1.96)
+  | mat("window_white", color=(0.99, 0.98, 0.95), roughness=0.45)
+cap = cone(0.44, 0.04, 0.50, segs=8) | rot(0, 0, 22.5) | move(K, K, Zp+2.44)
+  | mat("verdigris", color=(0.30, 0.68, 0.56), roughness=0.45, metallic=0.2)
+ball = sphere(0.11, segs=12, rings=8, at=(K, K, Zp+2.76))
+  | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+
+# ---------------------------------------------------------------- hedge all round, open at the four gates; brick piers with stone caps at every gate
+def hedge_s() = union([box(2.40, 0.42, 0.56, at=(1.33, 0.27, 0.28)) | bevel(all, 0.10, segs=2), box(2.40, 0.42, 0.56, at=(5.07, 0.27, 0.28)) | bevel(all, 0.10, segs=2)])
+  | add([sphere(0.27, segs=10, rings=7, at=(0.50+0.62*k, 0.27+0.03*sin(k*2.1), 0.56+0.03*cos(k*1.7))) for k in range(4)])
+  | add([sphere(0.27, segs=10, rings=7, at=(4.20+0.62*k, 0.27+0.03*sin(k*2.1+1), 0.56+0.03*cos(k*1.7+1))) for k in range(4)])
+hedges = [around(hedge_s(), k) for k in range(4)]
+  | mat("shrub", color=(0.42, 0.76, 0.30), roughness=0.85)
+def pier_s() = union([box(0.42, 0.42, 1.15, at=(2.45, 0.27, 0.575)) | bevel(all, 0.05, segs=2), box(0.42, 0.42, 1.15, at=(3.95, 0.27, 0.575)) | bevel(all, 0.05, segs=2)])
+piers = [around(pier_s(), k) for k in range(4)]
+  | mat("chimney_brick", color=(0.78, 0.33, 0.24), roughness=0.8)
+def cap_s() = union([box(0.56, 0.56, 0.16, at=(2.45, 0.27, 1.23)) | bevel(all, 0.04, segs=2), box(0.56, 0.56, 0.16, at=(3.95, 0.27, 1.23)) | bevel(all, 0.04, segs=2)])
+pier_caps = [around(cap_s(), k) for k in range(4)]
+  | mat("stone_sand", color=(0.80, 0.72, 0.58), roughness=0.85)
+# big clipped boxwood balls in the four corners
+corner_balls = [sphere(0.34, segs=12, rings=8, at=(0.78, 0.78, 0.34)), sphere(0.26, segs=12, rings=8, at=(1.28, 0.62, 0.26)), sphere(0.34, segs=12, rings=8, at=(5.62, 0.78, 0.34)), sphere(0.26, segs=12, rings=8, at=(5.12, 0.62, 0.26)), sphere(0.34, segs=12, rings=8, at=(0.78, 5.62, 0.34)), sphere(0.26, segs=12, rings=8, at=(0.62, 5.12, 0.26)), sphere(0.34, segs=12, rings=8, at=(5.62, 5.62, 0.34)), sphere(0.26, segs=12, rings=8, at=(5.78, 5.12, 0.26))]
+  | mat("shrub", color=(0.42, 0.76, 0.30), roughness=0.85)
+
+# ---------------------------------------------------------------- five chunky trees: a fat trunk and a few big overlapping spheres, a mulch ring under each
+def crown(s=1.0, ph=0) = union([sphere(0.95*s, segs=14, rings=10) | scale(1, 1, 1.1), sphere(0.68*s, segs=12, rings=8, at=(0.55*s*cos(ph), 0.55*s*sin(ph), -0.25*s)), sphere(0.62*s, segs=12, rings=8, at=(-0.5*s*cos(ph+1.3), -0.5*s*sin(ph+1.3), 0.2*s)), sphere(0.55*s, segs=12, rings=8, at=(0.1*s*sin(ph), 0.2*s, 0.75*s))])
+def trunk(s=1.0) = cyl(0.17*s+0.04, 1.7*s, segs=12) | bevel(all, 0.04, segs=1) | move(0, 0, 0.85*s)
+# big shade trees at X, Y: (2.45, 0.53) and (3.95, 5.87); young trees (0.58, 2.63) and (5.82, 3.78); cherry (0.60, 3.82)
+trunks = [trunk(0.78) | move(2.45, 0.53, 0), trunk(0.85) | move(3.95, 5.87, 0), trunk(0.5) | move(0.58, 2.63, 0), trunk(0.5) | move(5.82, 3.78, 0), trunk(0.62) | move(0.60, 3.82, 0)]
+  | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+crowns = [crown(0.78, 0.4) | move(2.45, 0.53, 2.0), crown(0.85, 2.0) | move(3.95, 5.87, 2.2), crown(0.5, 1.1) | move(0.58, 2.63, 1.3), crown(0.5, 3.3) | move(5.82, 3.78, 1.3)]
+  | mat("tree_leaf", color=(0.36, 0.70, 0.30), roughness=0.8)
+cherry = crown(0.62, 2.6) | move(0.60, 3.82, 1.6)
+  | mat("cherry_blossom", color=(0.96, 0.52, 0.64), roughness=0.7)
+mulch = [cyl(0.62, 0.05, segs=16) | move(2.45, 0.53, 0.025), cyl(0.68, 0.05, segs=16) | move(3.95, 5.87, 0.025), cyl(0.42, 0.05, segs=16) | move(0.58, 2.63, 0.025), cyl(0.42, 0.05, segs=16) | move(5.82, 3.78, 0.025), cyl(0.52, 0.05, segs=16) | move(0.60, 3.82, 0.025)]
+  | mat("mulch", color=(0.40, 0.28, 0.18), roughness=1)
+
+# ---------------------------------------------------------------- four slatted benches on iron ends beside the walks, two post-top lamps
+def bench_wood() = union([box(1.15, 0.42, 0.10, at=(0, 0, 0.50)), box(1.15, 0.09, 0.45, at=(0, 0.20, 0.80))]) | bevel(all, 0.025, segs=1)
+def bench_iron() = union([box(0.10, 0.42, 0.50, at=(-0.45, 0, 0.25)), box(0.10, 0.42, 0.50, at=(0.45, 0, 0.25))]) | bevel(all, 0.02, segs=1)
+benches_wood = [bench_wood() | rot(0, 0, -90) | move(3.78, 0.98, 0), bench_wood() | rot(0, 0, 90) | move(2.62, 5.42, 0), bench_wood() | rot(0, 0, 2) | move(1.11, 3.78, 0), bench_wood() | rot(0, 0, 182) | move(5.29, 2.62, 0)]
+  | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+benches_iron = [bench_iron() | rot(0, 0, -90) | move(3.78, 0.98, 0), bench_iron() | rot(0, 0, 90) | move(2.62, 5.42, 0), bench_iron() | rot(0, 0, 2) | move(1.11, 3.78, 0), bench_iron() | rot(0, 0, 182) | move(5.29, 2.62, 0)]
+  | mat("iron", color=(0.20, 0.18, 0.20), roughness=0.5, metallic=0.6)
+def lamp_post() = union([cyl(0.15, 0.22, segs=12, at=(0, 0, 0.11)), cyl(0.07, 2.3, segs=10, at=(0, 0, 1.15)), cyl(0.14, 0.08, segs=12, at=(0, 0, 2.30)), box(0.07, 0.07, 0.1, at=(0, 0, 2.28))]) | bevel(all, 0.015, segs=1)
+lamps = [lamp_post() | move(3.71, 0.55, 0), lamp_post() | move(2.69, 5.85, 0)]
+  | mat("iron", color=(0.20, 0.18, 0.20), roughness=0.5, metallic=0.6)
+lamp_glass = [box(0.24, 0.24, 0.34, at=(3.71, 0.55, 2.55)), box(0.24, 0.24, 0.34, at=(2.69, 5.85, 2.55))]
+  | mat("lantern_glow", color=(1.0, 0.85, 0.45), emissive=(1.0, 0.75, 0.3), roughness=0.2)
+lamp_caps = [cone(0.21, 0.04, 0.14, segs=4) | rot(0, 0, 45) | move(3.71, 0.55, 2.79), cone(0.21, 0.04, 0.14, segs=4) | rot(0, 0, 45) | move(2.69, 5.85, 2.79)]
+  | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)

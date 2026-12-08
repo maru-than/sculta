@@ -1,0 +1,49 @@
+# skyscraper L2, stylized: a layer on top of skyscraper_base.sculta
+#   cat skyscraper_base.sculta skyscraper_L2.sculta | sculta eval --scene -
+# The same tower grown: a 7-storey shaft with stone corner piers and a louvred plant floor, a 2-storey setback top
+# with a brass LED strip under its coping, a plant box on the new roof and a window-cleaning crane (the focal piece).
+
+# the shaft: 7 storeys, the plant floor (storey 3) louvred instead of glazed
+z1 = PH + 7*SH
+a_core = sh_core(7, T) | move(c, c, PH) | mat("glass_navy", color=(0.22, 0.29, 0.68), roughness=0.08, metallic=0.25)
+a_mull = mull(7, T) | move(c, c, PH) | mat("mullion", color=(0.42, 0.44, 0.64), roughness=0.4, metallic=0.3)
+a_slab = slabs(7, T) | move(c, c, PH) | mat("slab_lilac", color=(0.66, 0.62, 0.74), roughness=0.7)
+a_lit = litp(0, 3, T, 0.0) | add(litp(4, 3, T, 0.0)) | add(litp(0, 3, T, 2.0) | rot(0, 0, 90)) | add(litp(4, 3, T, 2.0) | rot(0, 0, 90)) | move(c, c, PH) | mat("glass_lit", color=(0.42, 0.58, 0.96), roughness=0.08, metallic=0.2)
+a_sheen = sheen(0, 3, T, 0.0) | add(sheen(4, 3, T, 0.0)) | add(sheen(0, 3, T, 1.3) | rot(0, 0, 90)) | add(sheen(4, 3, T, 1.3) | rot(0, 0, 90)) | move(c, c, PH) | mat("glass_sheen", color=(0.66, 0.80, 1.0), roughness=0.05, metallic=0.2)
+a_cop = cop(T) | move(c, c, z1+0.12) | mat("coping", color=(0.66, 0.62, 0.74), roughness=0.7)
+a_deck = deck(T) | move(c, c, z1+0.12) | mat("roof_deck", color=(0.58, 0.58, 0.64), roughness=0.9)
+def louv(w=3.0) = union([box(w-0.34, 0.09, 0.07) | bevel(all, 0.015, segs=1) | move(0, -(w/2-0.09), 0.1+k*0.085) for k in range(7)])
+louvres = louv(T) | add(louv(T) | rot(0, 0, 90)) | move(c, c, PH+3*SH) | mat("louvre", color=(0.26, 0.26, 0.38), roughness=0.5, metallic=0.5)
+louvre_back = box(T-0.1, T-0.1, 0.7) | move(c, c, PH+3*SH+0.37) | mat("louvre_back", color=(0.20, 0.20, 0.30), roughness=0.7)
+
+# stone corner piers, courses of cream blocks up all four corners
+def pier(x=0, y=0) = union([box(0.26, 0.26, SH-0.05) | bevel(all, 0.04, segs=2) | rot(0, 0, 2*sin(k*2.1+x)) | move(x, y, (k+0.5)*SH) for k in range(7)])
+piers = union([pier(1.48, 1.48), pier(-1.48, 1.48), pier(1.48, -1.48), pier(-1.48, -1.48)]) | move(c, c, PH) | mat("stone_cream", color=(0.88, 0.80, 0.64), roughness=0.85)
+
+# the setback: 2 storeys, narrower, on the shaft's roof
+wb = 2.5
+zb = z1 + 0.08
+zt = zb + 2*SH
+b_core = sh_core(2, wb) | move(c, c, zb) | mat("glass_navy", color=(0.22, 0.29, 0.68), roughness=0.08, metallic=0.25)
+b_mull = mull(2, wb) | move(c, c, zb) | mat("mullion", color=(0.42, 0.44, 0.64), roughness=0.4, metallic=0.3)
+b_slab = slabs(2, wb) | move(c, c, zb) | mat("slab_lilac", color=(0.66, 0.62, 0.74), roughness=0.7)
+b_lit = litp(0, 2, wb, 0.7) | add(litp(0, 2, wb, 2.4) | rot(0, 0, 90)) | move(c, c, zb) | mat("glass_lit", color=(0.42, 0.58, 0.96), roughness=0.08, metallic=0.2)
+b_sheen = sheen(0, 2, wb, 0.4) | add(sheen(0, 2, wb, 1.9) | rot(0, 0, 90)) | move(c, c, zb) | mat("glass_sheen", color=(0.66, 0.80, 1.0), roughness=0.05, metallic=0.2)
+b_cop = cop(wb) | move(c, c, zt+0.12) | mat("coping", color=(0.66, 0.62, 0.74), roughness=0.7)
+b_deck = deck(wb) | move(c, c, zt+0.12) | mat("roof_deck", color=(0.58, 0.58, 0.64), roughness=0.9)
+led = union([box(wb+0.04, 0.05, 0.07) | move(0, -(wb/2+0.02), 0) | rot(0, 0, 90*s) for s in range(4)]) | move(c, c, zt-0.2) | mat("led_gold", color=(1.0, 0.78, 0.30), emissive=(1.0, 0.7, 0.2), roughness=0.3)
+
+# the new roof: two condensers, the plant box, the tank
+zr = zt + 0.10
+roof_ac = union([acu(0.6, -0.7, 5), acu(0.65, 0.05, -4)]) | move(c, c, zr) | mat("ac_pale", color=(0.92, 0.94, 0.92), roughness=0.5)
+roof_fan = union([fan(0.6, -0.7), fan(0.65, 0.05)]) | move(c, c, zr) | mat("fan_dark", color=(0.24, 0.24, 0.34), roughness=0.5, metallic=0.5)
+roof_tank = union([cyl(0.26, 0.6, segs=16, at=(0.62, 0.78, 0.5)), cone(0.26, 0.04, 0.2, segs=16, at=(0.62, 0.78, 0.9))]) | move(c, c, zr) | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+roof_plant = box(0.7, 0.7, 0.75) | bevel(all, 0.05, segs=2) | move(-0.72, -0.6, 0.375) | move(c, c, zr) | mat("stone_grey", color=(0.62, 0.62, 0.66), roughness=0.85)
+roof_door = box(0.28, 0.03, 0.45) | move(-0.72, -0.97, 0.28) | move(c, c, zr) | mat("fan_dark", color=(0.24, 0.24, 0.34), roughness=0.5, metallic=0.5)
+
+# the window-cleaning crane: a pedestal, a mast, a boom out over the front edge, a cable and the cradle
+crane_gold = (0.98, 0.62, 0.16)
+crane = union([box(0.34, 0.34, 0.2, at=(-0.45, 0.65, 0.1)), box(0.14, 0.14, 0.9, at=(-0.45, 0.65, 0.65)), box(0.14, 2.65, 0.14, at=(-0.45, -0.675, 1.05)), box(0.1, 0.1, 0.4, at=(-0.45, 0.4, 0.8))])
+  | move(c, c, zr) | mat("crane_orange", color=crane_gold, roughness=0.4, metallic=0.3)
+cable = union([box(0.025, 0.025, 1.6, at=(-0.45, -1.55, 0.25)), box(0.025, 0.025, 1.6, at=(-0.45, -1.85, 0.25))]) | move(c, c, zr) | mat("iron", color=(0.20, 0.18, 0.20), roughness=0.5, metallic=0.6)
+cradle = box(0.75, 0.55, 0.3) | bevel(all, 0.04, segs=2) | move(-0.45, -1.7, -0.55) | move(c, c, zr) | mat("stone_grey", color=(0.62, 0.62, 0.66), roughness=0.85)

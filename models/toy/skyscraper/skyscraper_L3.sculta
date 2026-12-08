@@ -1,0 +1,52 @@
+# skyscraper L3, stylized: a layer on top of skyscraper_base.sculta + skyscraper_L2.sculta
+#   cat skyscraper_base.sculta skyscraper_L2.sculta skyscraper_L3.sculta | sculta eval --scene -
+# The tallest in town: the L2 shaft (7 storeys, stone piers, louvres) stepping in through a 3-storey and a 2-storey
+# tier to a floodlit stepped crown of gold between steel fins, and a slender spire with red aviation lights.
+# The crane, the roof plant and the old LED strip go.
+
+del("roof_ac")
+del("roof_fan")
+del("roof_tank")
+del("roof_plant")
+del("roof_door")
+del("crane")
+del("cable")
+del("cradle")
+
+# tier B: 3 storeys, a little narrower, on the shaft's roof
+wb = 2.7
+zb = z1 + 0.08
+zbt = zb + 3*SH
+b_core = sh_core(3, wb) | move(c, c, zb) | mat("glass_navy", color=(0.22, 0.29, 0.68), roughness=0.08, metallic=0.25)
+b_mull = mull(3, wb) | move(c, c, zb) | mat("mullion", color=(0.42, 0.44, 0.64), roughness=0.4, metallic=0.3)
+b_slab = slabs(3, wb) | move(c, c, zb) | mat("slab_lilac", color=(0.66, 0.62, 0.74), roughness=0.7)
+b_lit = litp(0, 3, wb, 0.7) | add(litp(0, 3, wb, 2.4) | rot(0, 0, 90)) | move(c, c, zb) | mat("glass_lit", color=(0.42, 0.58, 0.96), roughness=0.08, metallic=0.2)
+b_sheen = sheen(0, 3, wb, 0.4) | add(sheen(0, 3, wb, 1.9) | rot(0, 0, 90)) | move(c, c, zb) | mat("glass_sheen", color=(0.66, 0.80, 1.0), roughness=0.05, metallic=0.2)
+b_cop = cop(wb) | move(c, c, zbt+0.12) | mat("coping", color=(0.66, 0.62, 0.74), roughness=0.7)
+b_deck = deck(wb) | move(c, c, zbt+0.12) | mat("roof_deck", color=(0.58, 0.58, 0.64), roughness=0.9)
+
+# tier C: 2 storeys, narrower again, with the LED strip under its coping
+wc = 2.3
+zc = zbt + 0.08
+zct = zc + 2*SH
+c_core = sh_core(2, wc) | move(c, c, zc) | mat("glass_navy", color=(0.22, 0.29, 0.68), roughness=0.08, metallic=0.25)
+c_mull = mull(2, wc) | move(c, c, zc) | mat("mullion", color=(0.42, 0.44, 0.64), roughness=0.4, metallic=0.3)
+c_slab = slabs(2, wc) | move(c, c, zc) | mat("slab_lilac", color=(0.66, 0.62, 0.74), roughness=0.7)
+c_lit = litp(0, 2, wc, 1.3) | add(litp(0, 2, wc, 3.1) | rot(0, 0, 90)) | move(c, c, zc) | mat("glass_lit", color=(0.42, 0.58, 0.96), roughness=0.08, metallic=0.2)
+c_sheen = sheen(0, 2, wc, 0.9) | add(sheen(0, 2, wc, 2.2) | rot(0, 0, 90)) | move(c, c, zc) | mat("glass_sheen", color=(0.66, 0.80, 1.0), roughness=0.05, metallic=0.2)
+c_cop = cop(wc) | move(c, c, zct+0.12) | mat("coping", color=(0.66, 0.62, 0.74), roughness=0.7)
+c_deck = deck(wc) | move(c, c, zct+0.12) | mat("roof_deck", color=(0.58, 0.58, 0.64), roughness=0.9)
+led = union([box(wc+0.04, 0.05, 0.07) | move(0, -(wc/2+0.02), 0) | rot(0, 0, 90*s) for s in range(4)]) | move(c, c, zct-0.2) | mat("led_gold", color=(1.0, 0.78, 0.30), emissive=(1.0, 0.7, 0.2), roughness=0.3)
+
+# the crown: three stepped tiers of floodlit gold, each between steel fins under a stone cap
+def fins(w=1.9, h=0.5) = union([union([box(0.07, 0.07, h+0.04) | move(-w/2+0.035+k*(w-0.07)/4, -w/2+0.035, h/2) for k in range(5)]) | rot(0, 0, 90*s) for s in range(4)])
+def cap(w=1.9) = box(w+0.12, w+0.12, 0.09) | bevel(all, 0.03, segs=1)
+zk = zct + 0.10
+crown_core = union([box(1.8, 1.8, 0.5, at=(0, 0, 0.25)), box(1.4, 1.4, 0.5, at=(0, 0, 0.7)), box(1.0, 1.0, 0.5, at=(0, 0, 1.15))]) | move(c, c, zk) | mat("gold_crown", color=(1.0, 0.82, 0.30), emissive=(0.85, 0.58, 0.10), roughness=0.35, metallic=0.3)
+crown_fins = union([fins(1.9, 0.5) | move(0, 0, 0.0), fins(1.5, 0.5) | move(0, 0, 0.45), fins(1.1, 0.5) | move(0, 0, 0.9)]) | move(c, c, zk) | mat("fin_steel", color=(0.72, 0.74, 0.82), roughness=0.35, metallic=0.7)
+crown_caps = union([cap(1.9) | move(0, 0, 0.5), cap(1.5) | move(0, 0, 0.95), cap(1.1) | move(0, 0, 1.4)]) | move(c, c, zk) | mat("slab_lilac", color=(0.66, 0.62, 0.74), roughness=0.7)
+
+# the spire with red aviation lights
+spire = cone(0.1, 0.02, 1.5, segs=10, at=(0, 0, 0.75)) | move(c, c, zk+1.45) | mat("fin_steel", color=(0.72, 0.74, 0.82), roughness=0.35, metallic=0.7)
+spire_ring = cyl(0.16, 0.06, segs=14, at=(0, 0, 0.0)) | move(c, c, zk+1.45) | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+aviation = union([sphere(0.06, segs=10, rings=6, at=(0, 0, 1.52)), sphere(0.05, segs=10, rings=6, at=(0, 0.0, 0.8)) | move(0.11, 0, 0)]) | move(c, c, zk+1.45) | mat("red_light", color=(0.93, 0.15, 0.15), emissive=(1.0, 0.1, 0.1), roughness=0.3)

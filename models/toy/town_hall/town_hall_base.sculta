@@ -1,0 +1,167 @@
+# town_hall, stylized toy version (brick variant, lot 3 x 3 cells = 6.4 x 6.4 m, one level), from
+# art/tools/isokit/buildings/town_hall_hd.py. Chunky one-storey L of red brick wings on the two FAR sides (+y and -x),
+# oversized slate hip roofs of stepped courses meeting at a louvred cupola with a verdigris cap (the focal feature),
+# an open arcade onto the courtyard, a navy entrance door with a fanlight under a frieze board, a low courtyard wall on
+# the two NEAR sides (-y, +x) with a corner gateway between two lantern piers, a flagpole, a bench, a bin, a planter.
+# THE COURTYARD CENTRE (about x 4.0, y 2.4) STAYS EMPTY: the game draws the animated campfire there.
+# Z up, front faces -y, camera looks from +x -y. Metres. Plate spans (0,0)..(6.4,6.4), top at z = 0.
+
+# ---------------------------------------------------------------- massing
+ax0 = 0.53
+ax1 = 5.87
+ay0 = 4.0
+ay1 = 5.87
+bx0 = 0.53
+bx1 = 2.40
+by0 = 1.07
+by1 = 4.2
+Fz = 0.42
+Wz = 3.3
+Ez = 3.52
+oe = 0.30
+rs = 1.15
+cx = 1.465
+cy = 4.935
+
+# ---------------------------------------------------------------- local pieces, built at the origin facing -y (the wall face at y = 0, depth +y)
+def arch(w=0.7, h=2.0, dp=0.55) = union([box(w, dp+0.1, h-w/2, at=(0, (dp-0.1)/2, (h-w/2)/2)), cyl(w/2, dp+0.1, segs=24, axis=y, at=(0, (dp-0.1)/2, h-w/2))])
+def frame(w=0.7, h=2.0, t=0.14) = union([box(w+2*t, 0.1, h-w/2, at=(0, -0.05, (h-w/2)/2)), cyl(w/2+t, 0.1, segs=24, axis=y, at=(0, -0.05, h-w/2))]) | cut(arch(w, h, 0.5))
+def keystone(w=0.7, h=2.0, t=0.14) = box(0.2, 0.14, 0.3) | bevel(all, 0.025, segs=1) | rot(0, 1.5, 0) | move(0, -0.07, h+t*0.35)
+def dpanel(w=0.7, h=2.0) = union([box(w-0.06, 0.1, h-w/2, at=(0, 0, (h-w/2)/2)), cyl(w/2-0.03, 0.1, segs=20, axis=y, at=(0, 0, h-w/2))])
+def dglass(w=0.7, h=2.0) = union([box(w*0.62, 0.03, (h-w/2)*0.58, at=(0, -0.065, (h-w/2)*0.5)), cyl(w*0.27, 0.03, segs=16, axis=y, at=(0, -0.065, h-w/2+0.02))])
+def dmull(w=0.7, h=2.0) = union([box(0.05, 0.04, (h-w/2)*0.64, at=(0, -0.07, (h-w/2)*0.5)), box(w*0.62, 0.04, 0.045, at=(0, -0.07, (h-w/2)*0.62))])
+def wsash(w=0.7, h=1.5) = union([box(w, 0.03, h-w/2, at=(0, 0, (h-w/2)/2)), cyl(w/2, 0.03, segs=20, axis=y, at=(0, 0, h-w/2))])
+def wbars(w=0.7, h=1.5) = union([box(0.07, 0.05, h, at=(0, -0.02, h/2-0.1)), box(w, 0.05, 0.07, at=(0, -0.02, h*0.42)), box(w, 0.05, 0.07, at=(0, -0.02, h*0.72))])
+def sill(w=0.7) = box(w+0.34, 0.24, 0.1) | bevel(all, 0.03, segs=1) | move(0, -0.11, -0.03)
+
+# ---------------------------------------------------------------- brick walls of the two wings, openings recessed
+_wa = box(ax1-ax0, ay1-ay0, Wz-Fz+0.1, at=((ax0+ax1)/2, (ay0+ay1)/2, (Wz+Fz-0.1)/2)) | bevel(all, 0.06, segs=2)
+_wb = box(bx1-bx0, by1-by0, Wz-Fz+0.1, at=((bx0+bx1)/2, (by0+by1)/2, (Wz+Fz-0.1)/2)) | bevel(all, 0.06, segs=2)
+_ca = [arch(0.72, 2.1, 0.55) | move(3.0+2.3*k, ay0, 0.5) for k in range(2)]
+_ce = arch(1.0, 2.3, 0.6) | move(4.15, ay0, 0.5)
+_cb = [arch(0.58, 2.1, 0.55) | rot(0, 0, 90) | move(bx1, 1.7+0.8*k, 0.5) for k in range(3)]
+_cw1 = arch(0.7, 1.5, 0.2) | rot(0, 0, 90) | move(ax1, 5.0, 1.15)
+_cw2 = arch(0.7, 1.5, 0.2) | move(cx, by0, 1.15)
+walls = _wa | add(_wb) | cut(_ca) | cut(_ce) | cut(_cb) | cut(_cw1) | cut(_cw2)
+  | mat("brick_red", color=(0.80, 0.34, 0.26), roughness=0.8)
+
+# a granite plinth, a two-step granite cornice
+_pa = box(ax1-ax0+0.14, ay1-ay0+0.14, Fz, at=((ax0+ax1)/2, (ay0+ay1)/2, Fz/2)) | bevel(all, 0.05, segs=2)
+_pb = box(bx1-bx0+0.14, by1-by0+0.14, Fz, at=((bx0+bx1)/2, (by0+by1)/2, Fz/2)) | bevel(all, 0.05, segs=2)
+plinth = union([_pa, _pb]) | mat("granite", color=(0.66, 0.66, 0.70), roughness=0.85)
+_na = box(ax1-ax0+0.30, ay1-ay0+0.30, 0.22, at=((ax0+ax1)/2, (ay0+ay1)/2, Wz+0.11)) | bevel(all, 0.04, segs=2)
+_nb = box(bx1-bx0+0.30, by1-by0+0.30, 0.22, at=((bx0+bx1)/2, (by0+by1)/2, Wz+0.11)) | bevel(all, 0.04, segs=2)
+_la = box(ax1-ax0+0.16, ay1-ay0+0.16, 0.07, at=((ax0+ax1)/2, (ay0+ay1)/2, Wz-0.035)) | bevel(all, 0.02, segs=1)
+_lb = box(bx1-bx0+0.16, by1-by0+0.16, 0.07, at=((bx0+bx1)/2, (by0+by1)/2, Wz-0.035)) | bevel(all, 0.02, segs=1)
+cornice = union([_na, _nb, _la, _lb]) | mat("granite_light", color=(0.74, 0.74, 0.78), roughness=0.85)
+
+# granite arch surrounds with keystones, the entrance frieze board with brass studs, quoins on the far wing ends
+frames_a = [frame(0.72, 2.1, 0.11) | move(3.0+2.3*k, ay0, 0.5) for k in range(2)]
+  | add(frame(1.0, 2.3, 0.12) | move(4.15, ay0, 0.5))
+  | add([frame(0.58, 2.1, 0.09) | rot(0, 0, 90) | move(bx1, 1.7+0.8*k, 0.5) for k in range(3)])
+  | add([frame(0.7, 1.5, 0.12) | rot(0, 0, 90) | move(ax1, 5.0, 1.15), frame(0.7, 1.5, 0.12) | move(cx, by0, 1.15)])
+  | add([keystone(0.72, 2.1) | move(3.0+2.3*k, ay0, 0.5) for k in range(2)])
+  | add(keystone(1.0, 2.3) | move(4.15, ay0, 0.5))
+  | add([keystone(0.58, 2.1, 0.09) | rot(0, 0, 90) | move(bx1, 1.7+0.8*k, 0.5) for k in range(3)])
+  | add([sill(0.7) | rot(0, 0, 90) | move(ax1, 5.0, 1.15), sill(0.7) | move(cx, by0, 1.15)])
+  | add(box(1.5, 0.16, 0.26) | bevel(all, 0.035, segs=2) | move(4.15, ay0-0.08, 3.13))
+  | mat("granite", color=(0.66, 0.66, 0.70), roughness=0.85)
+def quoin(k=0) = box(0.34+0.07*cos(k*pi), 0.34-0.07*cos(k*pi), 0.3) | bevel(all, 0.04, segs=1) | rot(0, 0, 1.2*sin(k*2.7)) | move(0.17+0.035*cos(k*pi)-0.05, 0.17-0.035*cos(k*pi)-0.05, Fz+0.2+k*0.34)
+def qcorner() = union([quoin(k) for k in range(8)])
+quoins = [qcorner() | rot(0, 0, 90) | move(ax1+0.05, ay0+0.05, 0), qcorner() | rot(0, 0, 180) | move(ax1+0.05, ay1+0.05, 0), qcorner() | move(bx0-0.05, by0-0.05, 0), qcorner() | rot(0, 0, 90) | move(bx1+0.05, by0-0.05, 0)]
+  | mat("granite_light", color=(0.74, 0.74, 0.78), roughness=0.85)
+studs = [box(0.11, 0.05, 0.13) | bevel(all, 0.012, segs=1) | move(3.65+0.25*k, ay0-0.18, 3.13) for k in range(5)]
+  | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+
+# ---------------------------------------------------------------- doors, glass and window frames inside the recesses
+_da = [dpanel(0.72, 2.1) | move(3.0+2.3*k, ay0+0.45, 0.5) for k in range(2)]
+_de = dpanel(1.0, 2.3) | move(4.15, ay0+0.5, 0.5)
+_db = [dpanel(0.58, 2.1) | rot(0, 0, 90) | move(bx1-0.45, 1.7+0.8*k, 0.5) for k in range(3)]
+doors = union(_da) | add(_de) | add(_db) | mat("navy", color=(0.20, 0.27, 0.55), roughness=0.55)
+mullions = [dmull(0.72, 2.1) | move(3.0+2.3*k, ay0+0.45, 0.5) for k in range(2)]
+  | add(dmull(1.0, 2.3) | move(4.15, ay0+0.5, 0.5))
+  | add([dmull(0.58, 2.1) | rot(0, 0, 90) | move(bx1-0.45, 1.7+0.8*k, 0.5) for k in range(3)])
+  | mat("navy_dark", color=(0.13, 0.18, 0.40), roughness=0.55)
+glass = [dglass(0.72, 2.1) | move(3.0+2.3*k, ay0+0.45, 0.5) for k in range(2)]
+  | add(dglass(1.0, 2.3) | move(4.15, ay0+0.5, 0.5))
+  | add([dglass(0.58, 2.1) | rot(0, 0, 90) | move(bx1-0.45, 1.7+0.8*k, 0.5) for k in range(3)])
+  | add([wsash(0.6, 1.4) | rot(0, 0, 90) | move(ax1-0.16, 5.0, 1.15), wsash(0.6, 1.4) | move(cx, by0+0.16, 1.15)])
+  | mat("glass", color=(0.55, 0.78, 0.95), roughness=0.08, metallic=0.1)
+sage = [wbars(0.6, 1.4) | rot(0, 0, 90) | move(ax1-0.14, 5.0, 1.15), wbars(0.6, 1.4) | move(cx, by0+0.14, 1.15)]
+  | mat("sage", color=(0.60, 0.75, 0.58), roughness=0.5)
+handles = [sphere(0.045, segs=10, rings=6) | move(4.15+0.12*(2*k-1), ay0+0.41, 1.3) for k in range(2)]
+  | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+
+# ---------------------------------------------------------------- slate hip roofs of stepped courses (the L roofs meet at the cupola)
+def rect(x0=0, x1=1, y0=0, y1=1, i=0) = [(x0+i, y0+i), (x1-i, y0+i), (x1-i, y1-i), (x0+i, y1-i)]
+def hipc(x0=0, x1=1, y0=0, y1=1, z=0, hw=1, k=0) = loft([(z+rs*0.97*k/5, rect(x0, x1, y0, y1, hw*0.97*k/5-0.04)), (z+rs*0.97*(k+1)/5, rect(x0, x1, y0, y1, hw*0.97*(k+1)/5))])
+def hip(x0=0, x1=1, y0=0, y1=1, z=0, hw=1) = union([hipc(x0, x1, y0, y1, z, hw, k) for k in range(5)])
+roof_a = hip(ax0-oe, ax1+oe, ay0-oe, ay1+oe, Ez, (ay1-ay0)/2+oe) | mat("slate", color=(0.08, 0.20, 0.58), roughness=0.95)
+roof_b = hip(bx0-oe, bx1+oe, by0-oe, ay1+oe, Ez+0.03, (bx1-bx0)/2+oe) | mat("slate_b", color=(0.10, 0.23, 0.60), roughness=0.95)
+zr = Ez+rs*0.97+0.03
+caps = [tube([(cx, cy, zr), (ax1+oe-1.235, cy, zr)], r=0.085), tube([(cx, by0-oe+1.235, zr), (cx, cy, zr)], r=0.085)]
+  | add([tube([(ax1+oe, ay0-oe, Ez), (ax1+oe-1.235, cy, zr)], r=0.055), tube([(ax1+oe, ay1+oe, Ez), (ax1+oe-1.235, cy, zr)], r=0.055)])
+  | add([tube([(bx0-oe, by0-oe, Ez+0.03), (cx, by0-oe+1.235, zr)], r=0.055), tube([(bx1+oe, by0-oe, Ez+0.03), (cx, by0-oe+1.235, zr)], r=0.055)])
+  | add(tube([(bx0-oe, ay1+oe, Ez+0.03), (cx, cy, zr)], r=0.055))
+  | mat("slate_cap", color=(0.17, 0.23, 0.42), roughness=0.5)
+
+# ---------------------------------------------------------------- the cupola on the ridge corner: granite base, louvred body, verdigris cap, brass finial
+cu_base = box(1.08, 1.08, 0.34) | bevel(all, 0.05, segs=2) | move(cx, cy, zr-0.12+0.17) | mat("granite", color=(0.66, 0.66, 0.70), roughness=0.85)
+cu_body = box(0.82, 0.82, 0.98) | bevel(all, 0.04, segs=2) | move(cx, cy, zr+0.22+0.49) | mat("cupola_dark", color=(0.50, 0.55, 0.72), roughness=0.5)
+def slat(k=0, j=0) = box(0.62, 0.07, 0.085) | bevel(all, 0.012, segs=1) | move(0, -0.45, zr+0.40+0.15*j) | rot(0, 0, 90*k) | move(cx, cy, 0)
+louvres = [union([slat(k, j) for j in range(5)]) for k in range(4)] | mat("cupola_cream", color=(0.95, 0.92, 0.84), roughness=0.6)
+def post(k=0) = box(0.09, 0.09, 0.98) | move(0.41, 0.41, zr+0.22+0.49) | rot(0, 0, 90*k) | move(cx, cy, 0)
+posts = union([post(k) for k in range(4)]) | mat("cupola_cream", color=(0.95, 0.92, 0.84), roughness=0.6)
+cu_cap = box(1.06, 1.06, 0.09) | bevel(all, 0.02, segs=1) | move(cx, cy, zr+1.20+0.045)
+  | add(cone(0.84, 0.06, 0.78, segs=4) | rot(0, 0, 45) | move(cx, cy, zr+1.29+0.39))
+  | mat("verdigris", color=(0.40, 0.72, 0.62), roughness=0.45)
+finial = cyl(0.05, 0.30, segs=10) | move(cx, cy, zr+2.07+0.15) | add(sphere(0.11, segs=12, rings=8, at=(cx, cy, zr+2.07+0.34)))
+  | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+
+# ---------------------------------------------------------------- ground: lawn plate, granite flags in the courtyard (centre left clear) and at the gate
+lot = box(6.4, 6.4, 0.14) | bevel(top_rim, 0.05, segs=2) | move(3.2, 3.2, -0.07) | mat("grass", color=(0.50, 0.82, 0.32), roughness=0.9)
+def flag(i=0, j=0, x=0, y=0) = box(0.69, 0.90, 0.06) | bevel(all, 0.02, segs=1) | rot(0, 0, 1.3*sin(i*2.3+j*1.7)) | move(x+0.775*i, y+0.98*j, 0.03)
+def frow(j=0) = union([flag(i, j, 2.80, 1.56) for i in range(4)])
+court_base = box(3.15, 2.96, 0.04) | bevel(all, 0.015, segs=1) | move(3.975, 2.55, 0.02) | mat("grout", color=(0.58, 0.56, 0.55), roughness=0.95)
+flags = [frow(j) for j in range(3)] | mat("flags", color=(0.80, 0.78, 0.74), roughness=0.9)
+gate_flags = [box(0.68, 0.62, 0.06) | bevel(all, 0.02, segs=1) | rot(0, 0, 3*sin(k*2.1)) | move(4.0+0.75*k, 0.52, 0.03) for k in range(3)]
+  | add([box(0.62, 0.68, 0.06) | bevel(all, 0.02, segs=1) | rot(0, 0, 3*sin(k*1.7+1)) | move(5.92, 1.45+0.74*k, 0.03) for k in range(2)])
+  | mat("flags_b", color=(0.76, 0.74, 0.70), roughness=0.9)
+
+# ---------------------------------------------------------------- the courtyard wall on the near sides, two lantern piers, the gateway between them
+_ws = box(2.65, 0.42, 0.9) | bevel(all, 0.05, segs=2) | move(1.625, 0.71, 0.45)
+_we = box(0.42, 0.65, 0.9) | bevel(all, 0.05, segs=2) | move(5.70, 3.85, 0.45)
+cwall = union([_ws, _we]) | mat("brick_red", color=(0.80, 0.34, 0.26), roughness=0.8)
+_cs = box(2.80, 0.56, 0.13) | bevel(all, 0.03, segs=2) | move(1.60, 0.71, 0.965)
+_ce2 = box(0.56, 0.80, 0.13) | bevel(all, 0.03, segs=2) | move(5.70, 3.80, 0.965)
+coping = union([_cs, _ce2]) | mat("granite_light", color=(0.74, 0.74, 0.78), roughness=0.85)
+_pier_a = box(0.62, 0.62, 1.24) | bevel(all, 0.05, segs=2) | rot(0, 0, 1.5) | move(3.15, 0.70, 0.62)
+_pier_b = box(0.62, 0.62, 1.24) | bevel(all, 0.05, segs=2) | rot(0, 0, -1.5) | move(5.70, 3.25, 0.62)
+piers = union([_pier_a, _pier_b]) | mat("brick_red", color=(0.80, 0.34, 0.26), roughness=0.8)
+pcaps = [box(0.80, 0.80, 0.14) | bevel(all, 0.035, segs=2) | move(3.15, 0.70, 1.31), box(0.80, 0.80, 0.14) | bevel(all, 0.035, segs=2) | move(5.70, 3.25, 1.31)]
+  | mat("granite_light", color=(0.74, 0.74, 0.78), roughness=0.85)
+lamp_iron = [box(0.22, 0.22, 0.05) | move(3.15, 0.70, 1.41), box(0.22, 0.22, 0.05) | move(5.70, 3.25, 1.41)]
+  | mat("iron", color=(0.20, 0.18, 0.20), roughness=0.5, metallic=0.6)
+lamp_glass = [box(0.15, 0.15, 0.26) | move(3.15, 0.70, 1.57), box(0.15, 0.15, 0.26) | move(5.70, 3.25, 1.57)]
+  | mat("lantern_glow", color=(1.0, 0.85, 0.45), emissive=(1.0, 0.75, 0.3), roughness=0.2)
+lamp_cap = [cone(0.17, 0.03, 0.14, segs=4) | rot(0, 0, 45) | move(3.15, 0.70, 1.77), cone(0.17, 0.03, 0.14, segs=4) | rot(0, 0, 45) | move(5.70, 3.25, 1.77)]
+  | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+
+# ---------------------------------------------------------------- the flagpole with its blue and gold flag, a bench and a bin at the flank arcade, a planter at the entrance
+pole_base = cyl(0.19, 0.14, segs=14) | bevel(all, 0.03, segs=1) | move(0.62, 0.20, 0.07) | mat("granite", color=(0.66, 0.66, 0.70), roughness=0.85)
+pole = cyl(0.045, 4.9, segs=10) | move(0.62, 0.20, 2.45) | add(sphere(0.085, segs=10, rings=6, at=(0.62, 0.20, 4.95)))
+  | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+flag_cloth = box(0.98, 0.045, 0.62) | bevel(all, 0.012, segs=1) | rot(0, 2.5, 0) | move(1.14, 0.20, 4.55) | mat("flag_blue", color=(0.22, 0.34, 0.68), roughness=0.6)
+flag_band = box(0.98, 0.05, 0.15) | rot(0, 2.5, 0) | move(1.14, 0.20, 4.55) | mat("flag_gold", color=(0.99, 0.80, 0.25), roughness=0.5)
+bench_wood = box(0.46, 1.10, 0.07) | bevel(all, 0.02, segs=1) | move(2.72, 2.55, 0.52)
+  | add(box(0.06, 1.10, 0.36) | bevel(all, 0.02, segs=1) | rot(0, 8, 0) | move(2.52, 2.55, 0.80))
+  | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+bench_legs = [box(0.38, 0.06, 0.52) | move(2.72, 2.08+0.94*k, 0.26) for k in range(2)]
+  | mat("iron", color=(0.20, 0.18, 0.20), roughness=0.5, metallic=0.6)
+bin_body = cyl(0.20, 0.66, segs=14) | bevel(all, 0.03, segs=1) | move(2.78, 1.28, 0.33) | mat("bin_slate", color=(0.30, 0.36, 0.48), roughness=0.6)
+bin_lid = cyl(0.225, 0.07, segs=14) | bevel(all, 0.02, segs=1) | move(2.78, 1.28, 0.70) | mat("bin_lid", color=(0.20, 0.56, 0.42), roughness=0.6)
+tub = box(0.50, 0.50, 0.42) | bevel(all, 0.05, segs=2) | rot(0, 0, 8) | move(4.88, 3.70, 0.21) | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+bush = [sphere(0.27, segs=12, rings=8, at=(4.88, 3.70, 0.68)), sphere(0.20, segs=12, rings=8, at=(4.72, 3.62, 0.60)), sphere(0.18, segs=12, rings=8, at=(5.02, 3.80, 0.62))]
+  | mat("shrub", color=(0.33, 0.66, 0.28), roughness=0.85)
+blooms = [sphere(0.075, segs=10, rings=6, at=(4.88+0.2*cos(k*2.2), 3.70+0.2*sin(k*2.2)-0.08, 0.86+0.04*sin(k*3.1))) for k in range(5)]
+  | mat("bloom_red", color=(0.93, 0.25, 0.26), roughness=0.6)

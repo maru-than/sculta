@@ -1,0 +1,97 @@
+# groceries L2, stylized: a layer on top of groceries_base.sculta
+#   cat groceries_base.sculta groceries_L2.sculta | sculta eval --scene -
+# The same store grown sideways under the same canopy (XE 5.33 -> 6.13), an office storey on the extension with a
+# ribbon window, a brand band, a solar array and the green wall climbing its side, a taller fascia with a bigger apple
+# and plate, a pylon sign (apple + price panel) at the car park corner, a double crate stack and two wheelie bins.
+# The vent and the bottle banks go.
+
+XE = 6.13
+dcx = (hx0+XE)/2
+XL0 = hx0+0.4
+XL1 = dcx-0.95
+XR0 = dcx+0.95
+XR1 = XE-0.4
+
+del("vent")
+del("bank_green")
+del("bank_grey")
+del("bank_holes")
+
+# ---------------------------------------------------------------- everything that follows the hall's width, rebuilt
+hall = d_hall() | mat("plaster", color=(0.97, 0.95, 0.90), roughness=0.75)
+interior = d_interior() | mat("interior", color=(0.42, 0.30, 0.30), roughness=0.8)
+pcore = d_pcore() | mat("stone_core", color=(0.46, 0.44, 0.48), roughness=0.9)
+stones_a = d_stones(0) | mat("stone_sand", color=(0.80, 0.72, 0.58), roughness=0.85)
+stones_b = d_stones(1) | mat("stone_grey", color=(0.62, 0.62, 0.66), roughness=0.85)
+goods_red = union([d_goods(0, XL0, XL1), d_goods(1, XR0, XR1)]) | mat("good_red", color=(0.92, 0.26, 0.24), roughness=0.55)
+goods_yellow = union([d_goods(1, XL0, XL1), d_goods(2, XR0, XR1)]) | mat("good_yellow", color=(0.99, 0.80, 0.25), roughness=0.55)
+goods_green = union([d_goods(2, XL0, XL1), d_goods(0, XR0, XR1)]) | mat("good_green", color=(0.40, 0.72, 0.30), roughness=0.55)
+shelves = union([d_shelf(XL0, XL1), d_shelf(XR0, XR1)]) | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+frames = union([union(d_mull()), d_head()]) | mat("window_white", color=(0.99, 0.98, 0.95), roughness=0.45)
+transom = d_transom() | mat("glass", color=(0.55, 0.78, 0.95), roughness=0.08, metallic=0.1)
+door_frames = union([d_pf(dcx-0.38), d_pf(dcx+0.38)]) | mat("window_white", color=(0.99, 0.98, 0.95), roughness=0.45)
+door_glass = union([d_pg(dcx-0.38), d_pg(dcx+0.38)]) | mat("glass", color=(0.55, 0.78, 0.95), roughness=0.08, metallic=0.1)
+door_bars = [box(0.05, 0.07, 0.55) | move(dcx-0.07, 4.04, 1.1), box(0.05, 0.07, 0.55) | move(dcx+0.07, 4.04, 1.1)]
+  | mat("steel", color=(0.66, 0.68, 0.72), roughness=0.3, metallic=0.8)
+doormat = d_mat() | mat("rubber", color=(0.22, 0.20, 0.26), roughness=0.9)
+canopy = d_canopy() | mat("canopy", color=(0.92, 0.95, 0.90), roughness=0.5)
+posts = union([d_post(hx0+0.35), d_post(XE-0.3)]) | mat("steel", color=(0.66, 0.68, 0.72), roughness=0.3, metallic=0.8)
+parapet = d_parapet() | mat("plaster", color=(0.97, 0.95, 0.90), roughness=0.75)
+membrane = d_membrane() | mat("membrane", color=(0.60, 0.68, 0.64), roughness=0.9)
+ac = union([d_ac(3.6, 5.5), d_ac(2.7, 4.7)]) | mat("ac_grey", color=(0.80, 0.82, 0.84), roughness=0.6)
+ac_fans = union([d_fan(3.6, 5.5), d_fan(2.7, 4.7)]) | mat("fan_dark", color=(0.25, 0.25, 0.30), roughness=0.5, metallic=0.3)
+gw_back = d_gback() | mat("wall_back", color=(0.14, 0.42, 0.22), roughness=0.9)
+gw_leaf_a = d_gleaf(0) | mat("leaf_a", color=(0.30, 0.68, 0.28), roughness=0.8)
+gw_leaf_b = d_gleaf(1) | mat("leaf_b", color=(0.20, 0.55, 0.26), roughness=0.8)
+gw_flower = d_gflow() | mat("bloom_red", color=(0.93, 0.25, 0.26), roughness=0.6)
+trough = d_trough() | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+soil = d_soil() | mat("soil", color=(0.35, 0.24, 0.18), roughness=1)
+aboard = d_aboard() | mat("slate", color=(0.17, 0.17, 0.20), roughness=0.8)
+aboard_frame = union([d_aframe(), d_aleg()]) | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+aboard_chalk = d_chalk() | mat("sign_cream", color=(0.99, 0.96, 0.86), roughness=0.5)
+
+# ---------------------------------------------------------------- taller fascia, bigger plate and apple
+fascia = box(XE-hx0+0.14, 0.3, 1.0) | bevel(all, 0.07, segs=2) | move((hx0+XE)/2, 3.55, 3.15) | mat("brand_green", color=(0.14, 0.70, 0.36), roughness=0.5)
+flutes = union([box(0.06, 0.06, 0.82) | bevel(all, 0.015, segs=1) | move(hx0+0.2+k*(XE-hx0-0.4)/18, 3.38, 3.15) for k in range(19)]) | mat("brand_light", color=(0.55, 0.82, 0.40), roughness=0.5)
+plate = box(2.9, 0.08, 0.7) | bevel(all, 0.03, segs=1) | move(dcx, 3.35, 3.15) | mat("sign_cream", color=(0.99, 0.96, 0.86), roughness=0.5)
+letters = union([box(0.2, 0.06, 0.34+0.1*sin(k*2.3)) | bevel(all, 0.02, segs=1) | move(dcx-1.14+k*0.38, 3.3, 3.15) for k in range(7)]) | mat("brand_dark", color=(0.10, 0.42, 0.28), roughness=0.5)
+apple = d_apple(dcx-2.05, 3.15, 0.42) | mat("apple_red", color=(0.93, 0.25, 0.26), roughness=0.4)
+apple_leaf = sphere(0.15, segs=10, rings=6) | scale(1.3, 0.5, 0.6) | rot(0, 25, 0) | move(dcx-1.91, 3.28, 3.55) | mat("leaf", color=(0.38, 0.72, 0.28), roughness=0.8)
+apple_stem = box(0.05, 0.05, 0.12) | move(dcx-2.05, 3.28, 3.53) | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+
+# ---------------------------------------------------------------- the office storey on the extension
+OH = 2.7
+office = box(1.86, 1.33, OH, at=(5.2, 5.465, H+OH/2)) | bevel(all, 0.06, segs=2)
+  | cut(box(1.3, 0.5, 0.95, at=(5.2, 4.8, H+1.55)))
+  | mat("plaster", color=(0.97, 0.95, 0.90), roughness=0.75)
+office_glass = box(1.3, 0.05, 0.95) | move(5.2, 4.95, H+1.55) | mat("glass", color=(0.55, 0.78, 0.95), roughness=0.08, metallic=0.1)
+office_frames = [box(0.1, 0.12, 0.95) | move(4.77, 4.93, H+1.55), box(0.1, 0.12, 0.95) | move(5.2, 4.93, H+1.55), box(0.1, 0.12, 0.95) | move(5.63, 4.93, H+1.55), box(1.5, 0.2, 0.1) | bevel(all, 0.02, segs=1) | move(5.2, 4.74, H+1.05)]
+  | mat("window_white", color=(0.99, 0.98, 0.95), roughness=0.45)
+office_band = box(1.9, 1.37, 0.3) | bevel(all, 0.05, segs=2) | move(5.2, 5.465, H+2.2) | mat("brand_green", color=(0.14, 0.70, 0.36), roughness=0.5)
+office_parapet = d_ring(1.96, 1.43, 0.4, 0.18) | move(5.2, 5.465, H+OH+0.05) | mat("plaster", color=(0.97, 0.95, 0.90), roughness=0.75)
+gw2_back = d_gback(4.85, 5.95, H+0.3, H+1.95) | mat("wall_back", color=(0.14, 0.42, 0.22), roughness=0.9)
+gw2_leaf_a = d_gleaf(0, 4.85, 5.95, H+0.3, H+1.95, 4, 3) | mat("leaf_a", color=(0.30, 0.68, 0.28), roughness=0.8)
+gw2_leaf_b = d_gleaf(1, 4.85, 5.95, H+0.3, H+1.95, 4, 3) | mat("leaf_b", color=(0.20, 0.55, 0.26), roughness=0.8)
+gw2_flower = d_gflow(4.85, 5.95, H+0.3, H+1.95) | mat("bloom_red", color=(0.93, 0.25, 0.26), roughness=0.6)
+def d_panel(y=5.3) = box(1.3, 0.45, 0.06) | bevel(all, 0.015, segs=1) | rot(14, 0, 0) | move(5.15, y, H+OH+0.2)
+solar = union([d_panel(5.3), d_panel(5.75)]) | mat("solar", color=(0.18, 0.28, 0.58), roughness=0.25, metallic=0.4)
+solar_lines = union([box(0.03, 0.45, 0.08) | rot(14, 0, 0) | move(4.85+0.3*k, 5.3, H+OH+0.2) for k in range(4)])
+  | add(union([box(0.03, 0.45, 0.08) | rot(14, 0, 0) | move(4.85+0.3*k, 5.75, H+OH+0.2) for k in range(4)]))
+  | mat("solar_lines", color=(0.70, 0.78, 0.92), roughness=0.4)
+
+# ---------------------------------------------------------------- double crate stack and two wheelie bins
+crates = union([d_crate(0.67), d_crate(1.1), d_crate(1.53), d_crate(0.67, 0.5), d_crate(1.1, 0.5)]) | mat("wood_light", color=(0.74, 0.52, 0.30), roughness=0.75)
+fruit_red = union([d_fruit(1.53), d_fruit(1.1, 0.5)]) | mat("good_red", color=(0.92, 0.26, 0.24), roughness=0.55)
+fruit_green = d_fruit(0.67, 0.5) | mat("good_green", color=(0.40, 0.72, 0.30), roughness=0.55)
+def d_bin(x=0, y=0) = box(0.5, 0.5, 0.82) | bevel(all, 0.06, segs=2) | rot(0, 0, 3*sin(x)) | move(x, y, 0.41) | add(box(0.56, 0.56, 0.08) | bevel(all, 0.03, segs=1) | rot(0, 0, 3*sin(x)) | move(x, y, 0.86))
+bin_green = d_bin(5.6, 2.95) | mat("brand_green", color=(0.14, 0.70, 0.36), roughness=0.5)
+bin_slate = d_bin(6.12, 2.95) | mat("bin_slate", color=(0.30, 0.36, 0.48), roughness=0.6)
+
+# ---------------------------------------------------------------- pylon sign at the car park corner: footing, pole, green board with the apple, cream price panel
+pylon_base = box(1.0, 0.5, 0.15) | bevel(all, 0.04, segs=2) | move(0.67, 0.3, 0.075) | mat("stone_grey", color=(0.62, 0.62, 0.66), roughness=0.85)
+pylon_pole = cyl(0.1, 2.9, segs=10, at=(0.67, 0.27, 1.45)) | mat("steel", color=(0.66, 0.68, 0.72), roughness=0.3, metallic=0.8)
+pylon_board = box(1.1, 0.32, 1.9) | bevel(all, 0.07, segs=2) | move(0.67, 0.27, 3.65) | mat("brand_green", color=(0.14, 0.70, 0.36), roughness=0.5)
+pylon_panel = box(0.9, 0.06, 0.78) | bevel(all, 0.02, segs=1) | move(0.67, 0.1, 3.28) | mat("sign_cream", color=(0.99, 0.96, 0.86), roughness=0.5)
+pylon_bars = union([box(0.12, 0.05, 0.42+0.1*sin(k*2.1)) | bevel(all, 0.02, segs=1) | move(0.40+0.2*k, 0.07, 3.28) for k in range(4)]) | mat("brand_dark", color=(0.10, 0.42, 0.28), roughness=0.5)
+pylon_apple = d_apple(0.67, 4.2, 0.34) | move(0, -3.21, 0) | mat("apple_red", color=(0.93, 0.25, 0.26), roughness=0.4)
+pylon_leaf = sphere(0.12, segs=10, rings=6) | scale(1.3, 0.5, 0.6) | rot(0, 25, 0) | move(0.79, 0.07, 4.55) | mat("leaf", color=(0.38, 0.72, 0.28), roughness=0.8)

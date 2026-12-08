@@ -1,0 +1,137 @@
+# convenience_store (blue), stylized toy version: L1. L2 is a layer evaluated on top of this file:
+#   cat convenience_store_base.sculta convenience_store_L2.sculta | sculta eval --scene -
+# Source: art/tools/isokit/buildings/city2000s_v1_hd.py store(). Lot 3 x 2 cells (6.4 x 4.27 m), front faces -y.
+# A chunky one-storey corner shop: cream plaster body, a shopfront recess with shelves of coloured goods, a big blue and
+# cream striped awning with a scalloped valance (the focal feature), a blue SHOP sign board with a pink neon edge,
+# a flat roof with three condensers and an extract duct, crates, a planter and two bins at the door.
+
+X0 = 0.3
+X1 = 6.1
+W = 5.8
+yF = 1.2
+yB = 3.8
+Dp = 2.6
+H = 2.85
+rc = 0.12
+FH = 0.78
+dc = 4.05
+
+# ---------------------------------------------------------------- ground: asphalt car park with a paved forecourt
+lot = box(6.4, 4.2667, 0.14) | bevel(top_rim, 0.05, segs=2) | move(3.2, 2.1333, -0.07)
+  | mat("asphalt", color=(0.40, 0.42, 0.50), roughness=0.9)
+forecourt = box(5.86, 1.2, 0.06) | bevel(top_rim, 0.02, segs=1) | move(3.2, 0.6, 0.03)
+  | mat("paving", color=(0.82, 0.78, 0.70), roughness=0.85)
+
+# ---------------------------------------------------------------- the body: shopfront recess, door opening, side windows
+body = box(W, Dp, H) | bevel(all, 0.07, segs=2) | move(3.2, 2.5, H/2)
+  | cut(box(5.5, 0.7, 1.9), at=(3.2, yF, 1.4))
+  | cut(box(1.06, 0.7, 2.2), at=(dc, yF, 1.1))
+  | cut(box(2*rc, 0.85, 1.1), at=(X1, 3.0, 1.7))
+  | cut(box(2*rc, 0.85, 1.1), at=(X0, 3.0, 1.7))
+  | mat("plaster", color=(0.97, 0.93, 0.85), roughness=0.75)
+interior = box(5.5, 0.01, 1.9, at=(3.2, yF+0.346, 1.4)) | add(box(1.06, 0.01, 0.45, at=(dc, yF+0.346, 0.225)))
+  | mat("interior", color=(0.64, 0.56, 0.70), roughness=0.9)
+
+# ---------------------------------------------------------------- shelves of goods behind the glazing, big countable blocks
+def sh(r=0) = 0.78+0.5*r
+def itm(x=0, r=0, k=0) = box(0.2, 0.22, 0.30+0.09*sin(k*2.3+r*3.1)) | bevel(all, 0.03, segs=1) | move(x, yF+0.23, sh(r)+0.025+(0.30+0.09*sin(k*2.3+r*3.1))/2)
+def rowc(r=0, c=0) = union([itm(0.58+0.235*(4*j+c), r, 4*j+c) for j in range(3)]) | add(itm(4.85+0.3*c, r, 12+c))
+def goods(c=0) = union([rowc(r, c) for r in range(3)])
+goods_red = goods(0) | mat("goods_red", color=(0.90, 0.28, 0.26), roughness=0.55)
+goods_yellow = goods(1) | mat("goods_yellow", color=(0.98, 0.78, 0.25), roughness=0.55)
+goods_green = goods(2) | mat("goods_green", color=(0.30, 0.70, 0.35), roughness=0.55)
+goods_blue = goods(3) | mat("goods_blue", color=(0.35, 0.58, 0.95), roughness=0.55)
+shelves = [box(2.9, 0.26, 0.05, at=(1.95, yF+0.22, sh(r))) | bevel(all, 0.012, segs=1) for r in range(3)]
+  | add([box(1.2, 0.26, 0.05, at=(5.3, yF+0.22, sh(r))) | bevel(all, 0.012, segs=1) for r in range(3)])
+  | mat("shelf", color=(0.78, 0.82, 0.88), roughness=0.5)
+
+# ---------------------------------------------------------------- aluminium shopfront frame, stall riser with blue flutes, the glazed door
+frame = [box(5.56, 0.1, 0.1, at=(3.2, yF-0.03, 0.5)) | bevel(all, 0.025, segs=1), box(5.56, 0.1, 0.1, at=(3.2, yF-0.03, 2.3)) | bevel(all, 0.025, segs=1)]
+  | add([box(0.09, 0.1, 1.9, at=(0.5+0.97*k, yF-0.03, 1.4)) | bevel(all, 0.02, segs=1) for k in range(4)])
+  | add([box(0.09, 0.1, 1.9, at=(4.7+0.6*k, yF-0.03, 1.4)) | bevel(all, 0.02, segs=1) for k in range(3)])
+  | mat("alu", color=(0.78, 0.82, 0.88), roughness=0.4, metallic=0.5)
+riser = box(3.08, 0.1, 0.48, at=(1.96, yF-0.05, 0.26)) | bevel(all, 0.03, segs=2) | add(box(1.38, 0.1, 0.48, at=(5.29, yF-0.05, 0.26)) | bevel(all, 0.03, segs=2))
+  | mat("riser_blue", color=(0.08, 0.34, 0.68), roughness=0.5)
+flutes = [box(0.07, 0.06, 0.36, at=(0.58+0.27*k, yF-0.11, 0.27)) | bevel(all, 0.015, segs=1) for k in range(11)]
+  | add([box(0.07, 0.06, 0.36, at=(4.72+0.26*k, yF-0.11, 0.27)) | bevel(all, 0.015, segs=1) for k in range(5)])
+  | mat("flute_blue", color=(0.25, 0.58, 0.92), roughness=0.45)
+door_frame = [box(0.1, 0.12, 2.2, at=(dc-0.48, yF+0.03, 1.1)), box(0.1, 0.12, 2.2, at=(dc+0.48, yF+0.03, 1.1)), box(1.06, 0.12, 0.1, at=(dc, yF+0.03, 2.15))]
+  | add([box(0.82, 0.06, 0.16, at=(dc, yF+0.14, 0.1)), box(0.82, 0.06, 0.16, at=(dc, yF+0.14, 2.0)), box(0.09, 0.06, 1.9, at=(dc-0.4, yF+0.14, 1.05)), box(0.09, 0.06, 1.9, at=(dc+0.4, yF+0.14, 1.05))])
+  | mat("alu", color=(0.78, 0.82, 0.88), roughness=0.4, metallic=0.5)
+door_glass = box(0.72, 0.04, 1.74, at=(dc, yF+0.14, 1.05)) | mat("glass", color=(0.55, 0.78, 0.95), roughness=0.08, metallic=0.1)
+door_bar = cyl(0.03, 0.55, segs=10, at=(dc+0.33, yF-0.0, 1.05)) | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+doormat = box(0.95, 0.5, 0.03) | bevel(all, 0.01, segs=1) | rot(0, 0, 3) | move(dc, 0.78, 0.075)
+  | mat("doormat", color=(0.62, 0.20, 0.24), roughness=0.95)
+
+# ---------------------------------------------------------------- striped awning: chunky strips on a slope, scalloped valance, iron arms
+aw_w = 5.9/14
+def strip(i=0) = box(aw_w-0.012, 0.86, 0.09) | bevel(all, 0.025, segs=2) | rot(0, 0, 0.9*sin(i*2.1)) | rot(27+0.8*sin(i*1.3), 0, 0) | move(0.25+(i+0.5)*aw_w, yF-0.38, H-0.27)
+def tab(i=0) = box(aw_w-0.03, 0.08, 0.2) | bevel(all, 0.03, segs=2) | rot(0, 0, 1.2*sin(i*2.7)) | move(0.25+(i+0.5)*aw_w, yF-0.78, H-0.46-0.09)
+awning_blue = [strip(2*k) for k in range(7)] | add([tab(2*k) for k in range(7)])
+  | mat("awning_blue", color=(0.04, 0.56, 0.95), roughness=0.6)
+awning_cream = [strip(2*k+1) for k in range(7)] | add([tab(2*k+1) for k in range(7)])
+  | mat("awning_cream", color=(0.98, 0.95, 0.88), roughness=0.6)
+awning_arms = [box(0.07, 0.9, 0.07) | bevel(all, 0.015, segs=1) | rot(27, 0, 0) | move(0.5+k*2.7, yF-0.40, H-0.3) for k in range(3)]
+  | mat("iron", color=(0.20, 0.18, 0.20), roughness=0.5, metallic=0.6)
+
+# ---------------------------------------------------------------- fascia sign standing on the front edge: blue board, cream frame, SHOP, two sun discs, pink neon
+fascia = box(5.9, 0.26, FH) | bevel(all, 0.05, segs=2) | move(3.2, yF-0.12, H+FH/2-0.02)
+  | mat("sign_blue", color=(0.04, 0.56, 0.95), roughness=0.5)
+fascia_trim = [box(5.9, 0.29, 0.07, at=(3.2, yF-0.12, H+FH-0.05)), box(5.9, 0.29, 0.07, at=(3.2, yF-0.12, H+0.0)), box(0.08, 0.29, FH, at=(0.29, yF-0.12, H+FH/2-0.02)), box(0.08, 0.29, FH, at=(6.11, yF-0.12, H+FH/2-0.02))]
+  | mat("sign_cream", color=(0.98, 0.95, 0.88), roughness=0.5)
+sign_text = text3d("SHOP", height=0.50, depth=0.09) | rot(90, 0, 0) | scale(1.7, 1, 1) | move(3.2, yF-0.25, H+0.37)
+  | mat("sign_text", color=(0.99, 0.97, 0.92), roughness=0.4)
+sign_discs = [cyl(0.2, 0.06, segs=20, axis=y, at=(1.15+3.9*k, yF-0.27, H+0.37)) for k in range(2)]
+  | mat("sign_gold", color=(0.99, 0.80, 0.28), roughness=0.4)
+neon = box(5.5, 0.03, 0.045, at=(3.2, yF-0.26, H+0.1))
+  | mat("neon_pink", color=(1.0, 0.45, 0.75), emissive=(1.0, 0.35, 0.7), roughness=0.3)
+
+# ---------------------------------------------------------------- flat roof: low parapet with coping, membrane, three condensers and an extract duct
+ph = 0.22
+parapet = box(W, 0.2, ph) | bevel(all, 0.03, segs=1) | move(3.2, yB-0.1, H+ph/2)
+  | add(box(0.2, Dp, ph) | bevel(all, 0.03, segs=1) | move(X0+0.1, 2.5, H+ph/2))
+  | add(box(0.2, Dp, ph) | bevel(all, 0.03, segs=1) | move(X1-0.1, 2.5, H+ph/2))
+  | mat("plaster", color=(0.97, 0.93, 0.85), roughness=0.75)
+coping = box(W+0.04, 0.27, 0.06) | bevel(all, 0.02, segs=1) | move(3.2, yB-0.1, H+ph+0.03)
+  | add(box(0.27, Dp, 0.06) | bevel(all, 0.02, segs=1) | move(X0+0.1, 2.5, H+ph+0.03))
+  | add(box(0.27, Dp, 0.06) | bevel(all, 0.02, segs=1) | move(X1-0.1, 2.5, H+ph+0.03))
+  | mat("coping", color=(0.62, 0.62, 0.66), roughness=0.85)
+membrane = box(5.4, 2.4, 0.05) | bevel(all, 0.015, segs=1) | move(3.2, 2.4, H+0.025)
+  | mat("membrane", color=(0.56, 0.60, 0.68), roughness=0.85)
+ac = [box(0.85, 0.62, 0.6) | bevel(all, 0.06, segs=2) | rot(0, 0, 1.5*sin(k*2.2)) | move(1.4+1.15*k, 3.0, H+0.05+0.3) for k in range(3)]
+  | mat("steel", color=(0.72, 0.76, 0.82), roughness=0.45, metallic=0.4)
+ac_fans = [cyl(0.21, 0.05, segs=20, at=(1.4+1.15*k, 3.0, H+0.05+0.62)) for k in range(3)]
+  | mat("fan_dark", color=(0.20, 0.20, 0.24), roughness=0.5, metallic=0.5)
+ac_rings = [torus(0.235, 0.03, segs=20, at=(1.4+1.15*k, 3.0, H+0.05+0.62)) for k in range(3)]
+  | mat("steel", color=(0.72, 0.76, 0.82), roughness=0.45, metallic=0.4)
+duct = box(0.32, 0.32, 1.1) | bevel(all, 0.05, segs=2) | rot(0, 0, 4) | move(4.85, 3.35, H+0.05+0.55)
+  | add(box(0.44, 0.44, 0.1) | bevel(all, 0.03, segs=2) | rot(0, 0, 4) | move(4.85, 3.35, H+0.05+1.15))
+  | mat("duct", color=(0.62, 0.66, 0.74), roughness=0.4, metallic=0.5)
+
+# ---------------------------------------------------------------- side windows (white frames, 2 x 2 panes, stone sill) and a downpipe
+def sglass(w=0.85, h=1.1) = box(w, 0.03, h, at=(0, rc-0.03, 0))
+def sframe(w=0.85, h=1.1) = union([box(w, 0.08, 0.1, at=(0, rc-0.06, h/2-0.05)), box(w, 0.08, 0.1, at=(0, rc-0.06, -h/2+0.05)), box(0.1, 0.08, h, at=(-w/2+0.05, rc-0.06, 0)), box(0.1, 0.08, h, at=(w/2-0.05, rc-0.06, 0)), box(0.07, 0.07, h, at=(0, rc-0.06, 0)), box(w, 0.07, 0.07, at=(0, rc-0.06, 0))]) | bevel(all, 0.02, segs=1)
+def ssill(w=0.85, h=1.1) = box(w+0.2, 0.26, 0.1, at=(0, -0.05, -h/2-0.05)) | bevel(all, 0.035, segs=2)
+glass = [sglass() | rot(0, 0, 90) | move(X1, 3.0, 1.7), sglass() | rot(0, 0, -90) | move(X0, 3.0, 1.7)]
+  | mat("glass", color=(0.55, 0.78, 0.95), roughness=0.08, metallic=0.1)
+frames = [sframe() | rot(0, 0, 90) | move(X1, 3.0, 1.7), sframe() | rot(0, 0, -90) | move(X0, 3.0, 1.7)]
+  | mat("window_white", color=(0.99, 0.98, 0.95), roughness=0.45)
+sills = [ssill() | rot(0, 0, 90) | move(X1, 3.0, 1.7), ssill() | rot(0, 0, -90) | move(X0, 3.0, 1.7)]
+  | mat("stone_sand", color=(0.80, 0.72, 0.58), roughness=0.85)
+downpipe = cyl(0.055, H-0.1, segs=10, at=(X1+0.06, yF+0.2, (H-0.1)/2)) | add(box(0.16, 0.16, 0.12, at=(X1+0.06, yF+0.2, H-0.1)) | bevel(all, 0.03, segs=1))
+  | mat("duct", color=(0.62, 0.66, 0.74), roughness=0.4, metallic=0.5)
+
+# ---------------------------------------------------------------- props at the door: stacked crates, a planter with a shrub, two wheelie bins
+crate = box(0.55, 0.55, 0.5) | bevel(all, 0.05, segs=2) | rot(0, 0, 4) | move(0.93, 0.62, 0.25+0.06)
+  | mat("crate_red", color=(0.90, 0.28, 0.26), roughness=0.55)
+crate_top = box(0.55, 0.55, 0.5) | bevel(all, 0.05, segs=2) | rot(0, 0, -9) | move(0.95, 0.62, 0.75+0.06)
+  | mat("crate_yellow", color=(0.98, 0.78, 0.25), roughness=0.55)
+crate_slots = [box(0.38, 0.03, 0.06) | bevel(all, 0.01, segs=1) | rot(0, 0, 4) | move(0.91, 0.33, 0.20+0.28*k) for k in range(3)]
+  | mat("iron", color=(0.20, 0.18, 0.20), roughness=0.5, metallic=0.6)
+planter = box(0.55, 0.45, 0.38) | bevel(all, 0.05, segs=2) | rot(0, 0, -3) | move(2.98, 0.7, 0.19+0.06)
+  | mat("terracotta", color=(0.88, 0.50, 0.30), roughness=0.6)
+shrub = [sphere(0.24, segs=12, rings=8, at=(2.88, 0.7, 0.6)), sphere(0.2, segs=12, rings=8, at=(3.14, 0.66, 0.56)), sphere(0.17, segs=12, rings=8, at=(3.0, 0.78, 0.76))]
+  | mat("shrub", color=(0.33, 0.66, 0.28), roughness=0.85)
+def bin(x=0, y=0) = box(0.4, 0.42, 0.85) | bevel(all, 0.06, segs=2) | move(x, y, 0.425+0.06) | add(box(0.46, 0.48, 0.08) | bevel(all, 0.03, segs=1) | move(x, y, 0.89+0.06))
+bin_green = bin(5.0, 0.55) | mat("bin_green", color=(0.20, 0.56, 0.42), roughness=0.6)
+bin_slate = bin(5.5, 0.55) | mat("bin_slate", color=(0.30, 0.36, 0.48), roughness=0.6)

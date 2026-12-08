@@ -1,0 +1,84 @@
+# skyscraper (midnight), stylized toy version: the L1 tower. L2 and L3 are layers evaluated on top of this file:
+#   cat skyscraper_base.sculta skyscraper_L2.sculta | sculta eval --scene -
+# From art/tools/isokit/buildings/skyscraper_hd.py. A fat stone lobby podium (revolving door under a brass canopy,
+# planters with trees, lamps) carrying a 6-storey midnight glass tower: big storey bands, fat mullions, a plant box and
+# a tank on the roof. Lot 2 x 2 cells = 4.27 m, top of the lot at z = 0, front faces -y. Metres.
+
+c = 2.1333
+P = 3.5
+hp = P/2
+PH = 1.4
+T = 3.0
+SH = 0.74
+
+# ---------------------------------------------------------------- tower pieces, built round the origin from z = 0
+def sh_core(n=6, w=3.0) = box(w-0.18, w-0.18, n*SH) | bevel(all, 0.04, segs=1) | move(0, 0, n*SH/2)
+def mside(n=6, w=3.0) = union([box(0.15, 0.15, n*SH+0.02) | bevel(all, 0.03, segs=1) | rot(0.5*sin(k*2.3), 0.5*sin(k*1.7+1), 0) | move(-w/2+0.075+k*(w-0.15)/3, -w/2+0.075, n*SH/2) for k in range(4)])
+def mull(n=6, w=3.0) = union([mside(n, w) | rot(0, 0, 90*s) for s in range(4)])
+def slabs(n=6, w=3.0) = union([box(w+0.1, w+0.1, 0.13) | bevel(all, 0.03, segs=1) | rot(0, 0, 0.9*sin(k*2.3+w)) | move(0, 0, k*SH) for k in range(n+1)])
+def litp(j0=0, cnt=6, w=3.0, ph=0.0) = union([box(0.6, 0.03, 0.5) | bevel(all, 0.008, segs=1) | move((w/2-0.4)*0.95*sin((j0+j)*2.9+ph), -(w/2-0.09)-0.005, (j0+j)*SH+SH/2+0.02) for j in range(cnt)])
+def srow(j=0, w=3.0, ph=0.0) = union([box(0.05, 0.03, 0.5) | bevel(all, 0.008, segs=1) | rot(0, 22, 0) | move(-w/2+0.075+(k+0.5)*(w-0.15)/3+0.12*sin(j*3.1+k*1.7+ph), -(w/2-0.09)-0.005, j*SH+SH/2) for k in range(3)])
+def sheen(j0=0, cnt=6, w=3.0, ph=0.0) = union([srow(j0+j, w, ph) for j in range(cnt)])
+def cop(w=3.0) = box(w+0.12, w+0.12, 0.24) | bevel(all, 0.04, segs=1) | cut(box(w-0.2, w-0.2, 0.3, at=(0, 0, 0.08)))
+def deck(w=3.0) = box(w-0.22, w-0.22, 0.05) | move(0, 0, -0.045)
+
+# ---------------------------------------------------------------- the glass box: 6 storeys on the podium
+z1 = PH + 6*SH
+a_core = sh_core(6, T) | move(c, c, PH) | mat("glass_navy", color=(0.22, 0.29, 0.68), roughness=0.08, metallic=0.25)
+a_mull = mull(6, T) | move(c, c, PH) | mat("mullion", color=(0.42, 0.44, 0.64), roughness=0.4, metallic=0.3)
+a_slab = slabs(6, T) | move(c, c, PH) | mat("slab_lilac", color=(0.66, 0.62, 0.74), roughness=0.7)
+a_lit = litp(0, 6, T, 0.0) | add(litp(0, 6, T, 2.0) | rot(0, 0, 90)) | move(c, c, PH) | mat("glass_lit", color=(0.42, 0.58, 0.96), roughness=0.08, metallic=0.2)
+a_sheen = sheen(0, 6, T, 0.0) | add(sheen(0, 6, T, 1.3) | rot(0, 0, 90)) | move(c, c, PH) | mat("glass_sheen", color=(0.66, 0.80, 1.0), roughness=0.05, metallic=0.2)
+a_cop = cop(T) | move(c, c, z1+0.12) | mat("coping", color=(0.66, 0.62, 0.74), roughness=0.7)
+a_deck = deck(T) | move(c, c, z1+0.12) | mat("roof_deck", color=(0.58, 0.58, 0.64), roughness=0.9)
+
+# roof: three condensers, a plant box and a wooden water tank
+zr = z1 + 0.10
+def acu(x=0, y=0, a=0) = box(0.62, 0.62, 0.4) | bevel(all, 0.05, segs=2) | rot(0, 0, a) | move(x, y, 0.2)
+def fan(x=0, y=0) = cyl(0.2, 0.05, segs=16) | bevel(all, 0.015, segs=1) | move(x, y, 0.41)
+roof_ac = union([acu(-0.85, -0.75, 6), acu(0.15, -0.95, -4), acu(-0.8, 0.1, 3)]) | move(c, c, zr) | mat("ac_pale", color=(0.92, 0.94, 0.92), roughness=0.5)
+roof_fan = union([fan(-0.85, -0.75), fan(0.15, -0.95), fan(-0.8, 0.1)]) | move(c, c, zr) | mat("fan_dark", color=(0.24, 0.24, 0.34), roughness=0.5, metallic=0.5)
+roof_tank = union([cyl(0.3, 0.7, segs=16, at=(-0.75, 0.85, 0.55)), cone(0.3, 0.04, 0.22, segs=16, at=(-0.75, 0.85, 1.01))]) | move(c, c, zr) | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+roof_plant = box(0.85, 0.85, 0.8) | bevel(all, 0.05, segs=2) | move(0.8, 0.75, 0.4) | move(c, c, zr) | mat("stone_grey", color=(0.62, 0.62, 0.66), roughness=0.85)
+roof_door = box(0.3, 0.03, 0.5) | move(0.8, 0.31, 0.3) | move(c, c, zr) | mat("fan_dark", color=(0.24, 0.24, 0.34), roughness=0.5, metallic=0.5)
+
+# ---------------------------------------------------------------- the stone podium, centred on the lot
+podium = box(P, P, PH-0.15) | bevel(all, 0.06, segs=2) | move(0, 0, (PH-0.15)/2)
+  | cut(box(2.3, 0.5, 0.88, at=(0, -hp, 0.66)))
+  | cut(box(0.5, 1.0, 0.8, at=(hp, -0.75, 0.7)))
+  | cut(box(0.5, 1.0, 0.8, at=(hp, 0.75, 0.7)))
+  | move(c, c, 0) | mat("stone_sand", color=(0.80, 0.72, 0.58), roughness=0.85)
+plinth = box(P+0.12, P+0.12, 0.22) | bevel(all, 0.05, segs=2) | move(c, c, 0.11) | mat("stone_grey", color=(0.62, 0.62, 0.66), roughness=0.85)
+ledge = box(P+0.22, P+0.22, 0.16) | bevel(all, 0.04, segs=2) | move(c, c, PH-0.07) | mat("stone_sand", color=(0.80, 0.72, 0.58), roughness=0.85)
+band = box(P+0.08, P+0.08, 0.06) | move(c, c, PH-0.19) | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+def quoin(k=0) = box(0.44+0.1*cos(k*pi), 0.44-0.1*cos(k*pi), 0.24) | bevel(all, 0.05, segs=2) | rot(0, 0, 1.5*sin(k*2.7)) | move(-hp+0.18+0.05*cos(k*pi), -hp+0.18-0.05*cos(k*pi), 0.34+k*0.25)
+def corner() = union([quoin(k) for k in range(4)])
+quoins = union([corner() | rot(0, 0, 90*s) for s in range(4)]) | move(c, c, 0) | mat("stone_cream", color=(0.88, 0.80, 0.64), roughness=0.85)
+
+# lobby (front): glass wall set back in the opening, brass frame, a fat revolving door under a brass canopy
+lobby_glass = box(2.3, 0.05, 0.88) | move(0, -hp+0.22, 0.66) | move(c, c, 0) | mat("glass_lobby", color=(0.30, 0.40, 0.72), roughness=0.08, metallic=0.2)
+lobby_frame = union([box(0.08, 0.08, 0.88) | move(-1.15+k*0.575, -hp+0.19, 0.66) for k in range(5)])
+  | add(box(2.3, 0.08, 0.07, at=(0, -hp+0.19, 0.86))) | move(c, c, 0) | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+step = box(1.7, 0.6, 0.12) | bevel(all, 0.04, segs=2) | rot(0, 0, 1.5) | move(0, -hp-0.3, 0.06) | move(c, c, 0) | mat("stone_grey", color=(0.62, 0.62, 0.66), roughness=0.85)
+drum = cyl(0.37, 0.9, segs=20, at=(0, -hp-0.1, 0.57)) | move(c, c, 0) | mat("glass_drum", color=(0.45, 0.62, 0.92), roughness=0.08, metallic=0.2)
+drum_frame = union([box(0.06, 0.06, 0.92) | move(0.37*cos(0.785+1.571*k), -hp-0.1+0.37*sin(0.785+1.571*k), 0.57) for k in range(4)])
+  | add(cyl(0.4, 0.05, segs=20, at=(0, -hp-0.1, 1.04))) | add(cyl(0.4, 0.04, segs=20, at=(0, -hp-0.1, 0.14)))
+  | move(c, c, 0) | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+canopy = box(1.5, 0.8, 0.09) | bevel(all, 0.03, segs=2) | rot(2, 0, 0) | move(0, -hp-0.38, 1.17) | move(c, c, 0) | mat("canopy_gold", color=(0.97, 0.80, 0.42), roughness=0.35, metallic=0.4)
+canopy_trim = union([box(1.5, 0.05, 0.13, at=(0, -hp-0.78, 1.14)), cyl(0.03, 1.1, segs=8, at=(-0.68, -hp-0.73, 0.6)), cyl(0.03, 1.1, segs=8, at=(0.68, -hp-0.73, 0.6))])
+  | move(c, c, 0) | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+
+# right side: two tall windows in stone sills, brass crossbars
+win_glass = union([box(0.05, 1.0, 0.8, at=(hp-0.2, -0.75, 0.7)), box(0.05, 1.0, 0.8, at=(hp-0.2, 0.75, 0.7))]) | move(c, c, 0) | mat("glass_navy", color=(0.22, 0.29, 0.68), roughness=0.08, metallic=0.25)
+win_bars = union([box(0.07, 0.07, 0.8, at=(hp-0.17, -0.75, 0.7)), box(0.07, 1.0, 0.07, at=(hp-0.17, -0.75, 0.75)), box(0.07, 0.07, 0.8, at=(hp-0.17, 0.75, 0.7)), box(0.07, 1.0, 0.07, at=(hp-0.17, 0.75, 0.75))])
+  | move(c, c, 0) | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+sills = union([box(0.2, 1.15, 0.08, at=(hp+0.04, -0.75, 0.27)) | bevel(all, 0.025, segs=1), box(0.2, 1.15, 0.08, at=(hp+0.04, 0.75, 0.27)) | bevel(all, 0.025, segs=1)]) | move(c, c, 0) | mat("stone_cream", color=(0.88, 0.80, 0.64), roughness=0.85)
+
+# ---------------------------------------------------------------- planters with trees, lamps, the paved lot
+planters = union([box(0.36, 0.36, 0.3) | bevel(all, 0.04, segs=2) | move(1.25*(2*k-1), -(hp+0.2), 0.15) for k in range(2)]) | move(c, c, 0) | mat("stone_grey", color=(0.62, 0.62, 0.66), roughness=0.85)
+trunks = union([cyl(0.035, 0.5, segs=8, at=(1.25*(2*k-1), -(hp+0.2), 0.55)) for k in range(2)]) | move(c, c, 0) | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+crowns = union([sphere(0.28, segs=12, rings=8, at=(1.25*(2*k-1), -(hp+0.2), 0.98)) for k in range(2)]) | add(union([sphere(0.2, segs=12, rings=8, at=(1.25*(2*k-1)+0.12, -(hp+0.2)+0.04, 1.2)) for k in range(2)])) | move(c, c, 0) | mat("shrub", color=(0.33, 0.66, 0.28), roughness=0.85)
+lamp_posts = union([cyl(0.04, 1.7, segs=10, at=(-1.95, -1.95, 0.85)), cyl(0.04, 1.7, segs=10, at=(1.62, -2.0, 0.85))]) | move(c, c, 0) | mat("iron", color=(0.20, 0.18, 0.20), roughness=0.5, metallic=0.6)
+lamp_caps = union([box(0.24, 0.24, 0.08, at=(-1.95, -1.95, 1.74)) | bevel(all, 0.02, segs=1), box(0.24, 0.24, 0.08, at=(1.62, -2.0, 1.74)) | bevel(all, 0.02, segs=1)]) | move(c, c, 0) | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+lamp_glow = union([box(0.15, 0.15, 0.1, at=(-1.95, -1.95, 1.65)), box(0.15, 0.15, 0.1, at=(1.62, -2.0, 1.65))]) | move(c, c, 0) | mat("lantern_glow", color=(1.0, 0.85, 0.45), emissive=(1.0, 0.75, 0.3), roughness=0.2)
+lot = box(4.27, 4.27, 0.14) | bevel(top_rim, 0.05, segs=2) | move(c, c, -0.07) | mat("paving", color=(0.74, 0.72, 0.78), roughness=0.9)

@@ -1,0 +1,138 @@
+# farm_market (green_barn), toy style, L1: an open post-and-beam market shed under a fat slate-blue standing-seam roof
+# whose eave is the stall canopy, boarded gable ends, a MARKET board with bunting, a produce counter and a shelf of
+# crates, a pumpkin bin, a hay-bale display, pick-your-own rows, and a windmill pump over a stock tank on a gravel yard.
+# L2 (farm_market_L2.sculta) grows it: the gambrel barn behind with the barn quilt, a cupola, a greenhouse.
+# From art/tools/isokit/buildings/farm_market_hd.py: lot 3 x 3 cells (cell = 2.1333 m), original +y = front, here
+# front = -y, so Y = (3 - y) * 2.1333. Z up, metres, chunky and bevelled, a few big countable things.
+
+c = 2.1333
+
+# the shed: X 0.27..4.0, Y 1.07 (open front) .. 3.2 (back wall), eave 2.5, wall apex 0.8 higher
+sx0 = 0.27
+sx1 = 4.0
+sy0 = 1.07
+sy1 = 3.2
+sm = (sy0+sy1)/2
+H = 2.75
+SA = 0.8
+sl = 0.75
+
+# ridge-along-x slab (the profile is (-z, y), extruded along x) and ridge-along-y slab (the profile is (x, z))
+def gx(xa=0, xb=1, ya=0, yb=1, z0=1, rise=1, t=0.14) = extrude2d([(-z0,ya), (-(z0+rise),(ya+yb)/2), (-z0,yb), (-(z0+t),yb), (-(z0+rise+t),(ya+yb)/2), (-(z0+t),ya)], xa, xb) | rot(0,90,0)
+def gy(xa=0, xb=1, ya=0, yb=1, z0=1, rise=1, t=0.1) = extrude2d([(xa,z0), ((xa+xb)/2,z0+rise), (xb,z0), (xb,z0+t), ((xa+xb)/2,z0+rise+t), (xa,z0+t)], -yb, -ya) | rot(90,0,0)
+
+# a crate of wood and a heap of produce (two rows of three round things)
+def crate(x=0, y=0, z=0, w=0.62, d=0.36, h=0.22) = box(w, d, h) | bevel(all, 0.03, segs=1) | rot(0, 0, 2*sin(x*3+y)) | move(x, y, z+h/2)
+def heap(x=0, y=0, z=0, r=0.1) = union([sphere(r, segs=10, rings=6) | move(x+(i-1)*2.1*r, y-0.9*r, z) for i in range(3)]) | add(union([sphere(r, segs=10, rings=6) | move(x+(i-0.5)*2.1*r, y+0.9*r, z+0.4*r) for i in range(3)]))
+def pumpkin(x=0, y=0, z=0, r=0.17) = sphere(r, segs=12, rings=8) | scale(1, 1, 0.82) | move(x, y, z+r*0.82)
+
+# ---------------------------------------------------------------- ground: the lot, a sandy gravel market yard on the front half
+lot = box(6.4, 6.4, 0.14) | bevel(top_rim, 0.05, segs=2) | move(3.2, 3.2, -0.07)
+  | mat("grass", color=(0.50, 0.82, 0.32), roughness=0.9)
+gravel = box(6.12, 3.16, 0.05) | bevel(all, 0.02, segs=1) | move(3.2, 1.72, 0.025)
+  | mat("gravel", color=(0.84, 0.78, 0.66), roughness=0.95)
+
+# ---------------------------------------------------------------- shed frame: three fat posts, a front beam, knee braces
+posts = [cyl(0.12, H, segs=12) | bevel(all, 0.03, segs=1) | rot(0, 1.2*sin(k*2.3+1), 0) | move(0.55+k*1.59, sy0+0.16, H/2) for k in range(3)]
+  | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+beam = box(sx1-sx0+0.1, 0.26, 0.3) | bevel(all, 0.05, segs=2) | rot(0.8, 0, 0) | move((sx0+sx1)/2, sy0+0.16, H-0.15)
+  | add([box(0.13, 0.13, 0.78) | bevel(all, 0.03, segs=1) | rot(0, 42, 0) | move(1.0, sy0+0.16, H-0.45), box(0.13, 0.13, 0.78) | bevel(all, 0.03, segs=1) | rot(0, -42, 0) | move(1.69, sy0+0.16, H-0.45), box(0.13, 0.13, 0.78) | bevel(all, 0.03, segs=1) | rot(0, 42, 0) | move(2.59, sy0+0.16, H-0.45), box(0.13, 0.13, 0.78) | bevel(all, 0.03, segs=1) | rot(0, -42, 0) | move(3.28, sy0+0.16, H-0.45)])
+  | mat("wood_dark", color=(0.40, 0.23, 0.13), roughness=0.7)
+
+# boarded back wall and gable ends (green board, wide battens)
+back = box(sx1-sx0, 0.16, H) | bevel(all, 0.03, segs=1) | move((sx0+sx1)/2, sy1-0.08, H/2)
+  | add(extrude2d([(0,sy0),(0,sy1),(-H,sy1),(-(H+SA),sm),(-H,sy0)], sx0, sx0+0.14) | rot(0,90,0))
+  | add(extrude2d([(0,sy0),(0,sy1),(-H,sy1),(-(H+SA),sm),(-H,sy0)], sx1-0.14, sx1) | rot(0,90,0))
+  | mat("barn_green", color=(0.27, 0.60, 0.43), roughness=0.75)
+battens = [box(0.11, 0.04, H-0.2) | bevel(all, 0.015, segs=1) | rot(0, 0, 1.2*sin(i*2.7)) | move(0.5+i*0.4, sy1-0.18, H/2) for i in range(9)]
+  | add([box(0.05, 0.11, H-0.2+SA*(1-abs(i-2.5)*0.36/1.065)-0.4) | bevel(all, 0.015, segs=1) | move(sx1+0.025, sm+(i-2.5)*0.36, (H-0.2+SA*(1-abs(i-2.5)*0.36/1.065)-0.4)/2+0.1) for i in range(6)])
+  | mat("barn_green_light", color=(0.40, 0.74, 0.54), roughness=0.75)
+
+# ---------------------------------------------------------------- the roof: a fat slate-blue slab whose front overhang is the stall canopy
+roof = gx(sx0-0.35, sx1+0.35, sy0-0.5, sy1+0.5, H-0.375, 1.17, 0.14)
+  | mat("slate_blue", color=(0.36, 0.52, 0.74), roughness=0.5)
+def rib(x=0, yc=0, zc=0, ang=0, ln=1.9) = box(0.09, ln, 0.06) | bevel(all, 0.015, segs=1) | rot(ang, 0, 0) | move(x, yc, zc)
+seams = [rib(0.1+i*0.47, 1.2675, H+0.324, 36.8) for i in range(10)]
+  | add([rib(0.1+i*0.47, 3.0025, H+0.324, -36.8) for i in range(10)])
+  | add(cyl(0.14, sx1-sx0+0.76, segs=12, axis=x, at=((sx0+sx1)/2, sm, H+0.98)))
+  | mat("slate_rib", color=(0.52, 0.68, 0.92), roughness=0.45)
+
+# the MARKET board under the front eave, red and cream bunting on the beam
+sign = box(3.1, 0.1, 0.42) | bevel(all, 0.03, segs=2) | move(2.135, 0.52, H-0.375-0.21)
+  | mat("sign_green", color=(0.16, 0.46, 0.38), roughness=0.6)
+letters = text3d("MARKET", height=0.28, depth=0.05) | rot(90, 0, 0) | move(2.135, 0.47, H-0.375-0.35)
+  | mat("sign_cream", color=(0.93, 0.92, 0.82), roughness=0.5)
+string = box(3.55, 0.03, 0.03) | move(2.13, sy0-0.1, H-0.12)
+  | mat("iron", color=(0.20, 0.18, 0.20), roughness=0.5, metallic=0.6)
+def flag(x=0, z=0) = extrude2d([(-0.13, 0), (0.13, 0), (0, -0.3)], -0.015, 0.015) | rot(90, 0, 0) | move(x, sy0-0.1, z)
+flags_red = [flag(0.55+2*m*0.43, H-0.13-0.06*sin(pi*2*m/7)) for m in range(4)]
+  | mat("bloom_red", color=(0.93, 0.25, 0.26), roughness=0.6)
+flags_cream = [flag(0.55+(2*m+1)*0.43, H-0.13-0.06*sin(pi*(2*m+1)/7)) for m in range(4)]
+  | mat("sign_cream", color=(0.93, 0.92, 0.82), roughness=0.5)
+
+# ---------------------------------------------------------------- the stall: a counter of crates, a shelf of crates behind it
+counter = box(2.93, 0.4, 0.78) | bevel(all, 0.04, segs=2) | move(2.135, 1.67, 0.39)
+  | mat("barn_green", color=(0.27, 0.60, 0.43), roughness=0.75)
+counter_top = box(3.05, 0.5, 0.07) | bevel(all, 0.025, segs=1) | move(2.135, 1.67, 0.815)
+  | add(box(2.94, 0.42, 0.45) | bevel(all, 0.04, segs=2) | move(2.0, 2.83, 0.225))
+  | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+crates = [crate(1.0, 1.67, 0.85), crate(1.68, 1.67, 0.85), crate(2.36, 1.67, 0.85), crate(3.04, 1.67, 0.85), crate(0.95, 2.83, 0.45, 0.8, 0.36, 0.22), crate(2.0, 2.83, 0.45, 0.8, 0.36, 0.22), crate(3.05, 2.83, 0.45, 0.8, 0.36, 0.22)]
+  | add([crate(0.53, 0.53, 0, 0.55, 0.55, 0.4), crate(1.2, 0.6, 0, 0.55, 0.55, 0.4)])
+  | mat("wood_light", color=(0.74, 0.52, 0.30), roughness=0.75)
+apples = heap(1.0, 1.67, 1.07, 0.1) | add(heap(2.0, 2.83, 0.67, 0.1)) | add(heap(0.53, 0.53, 0.4, 0.1))
+  | mat("apple_red", color=(0.93, 0.25, 0.26), roughness=0.4)
+cabbages = heap(1.68, 1.67, 1.09, 0.12) | add(heap(3.05, 2.83, 0.69, 0.12)) | add(heap(1.2, 0.6, 0.4, 0.12))
+  | mat("greens", color=(0.38, 0.72, 0.28), roughness=0.7)
+squash = heap(2.36, 1.67, 1.07, 0.1) | add(heap(0.95, 2.83, 0.67, 0.1))
+  | mat("squash_orange", color=(0.97, 0.60, 0.20), roughness=0.5)
+potatoes = heap(3.04, 1.67, 1.06, 0.09)
+  | mat("potato_tan", color=(0.80, 0.64, 0.40), roughness=0.8)
+
+# the pumpkin bin by the street corner of the shed, a slatted box heaped with pumpkins
+bin = box(0.93, 0.8, 0.55) | bevel(all, 0.04, segs=2) | cut(box(0.75, 0.62, 0.5), at=(3.27, 0.53, 0.55)) | move(3.27, 0.53, 0.275)
+  | add(box(0.97, 0.05, 0.1) | bevel(all, 0.015, segs=1) | move(3.27, 0.12, 0.3))
+  | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+bin_pumpkins = [union([pumpkin(2.98+i*0.32, 0.33+j*0.36, 0.45+0.03*j, 0.15) for i in range(3)]) for j in range(2)]
+  | mat("pumpkin", color=(0.97, 0.52, 0.14), roughness=0.5)
+
+# ---------------------------------------------------------------- L1 only: the hay-bale display, pick-your-own rows
+bales = box(0.55, 0.9, 0.45) | bevel(all, 0.07, segs=2) | rot(0, 0, 3) | move(4.95, 1.4, 0.225)
+  | add(box(0.55, 0.9, 0.45) | bevel(all, 0.07, segs=2) | rot(0, 0, -2) | move(5.55, 1.4, 0.225))
+  | add(box(0.55, 0.9, 0.45) | bevel(all, 0.07, segs=2) | rot(0, 0, 8) | move(5.25, 1.45, 0.67))
+  | mat("hay", color=(0.95, 0.78, 0.34), roughness=0.85)
+straps = [box(0.58, 0.04, 0.47) | move(4.95, 1.18+k*0.44, 0.23) for k in range(2)]
+  | add([box(0.58, 0.04, 0.47) | move(5.55, 1.18+k*0.44, 0.23) for k in range(2)])
+  | mat("hay_dark", color=(0.80, 0.60, 0.22), roughness=0.85)
+hay_pumpkins = pumpkin(5.2, 1.2, 0.9, 0.15) | add(pumpkin(5.6, 1.7, 0.45, 0.13)) | add(pumpkin(6.05, 0.85, 0, 0.14))
+  | mat("pumpkin", color=(0.97, 0.52, 0.14), roughness=0.5)
+garden_soil = [box(1.45, 0.22, 0.1) | bevel(all, 0.03, segs=1) | move(5.53, 2.1+k*0.34, 0.05) for k in range(2)]
+  | mat("soil", color=(0.45, 0.30, 0.20), roughness=0.95)
+garden_plants = [union([sphere(0.12, segs=10, rings=6) | scale(1, 1, 0.9) | move(4.95+i*0.38, 2.1+k*0.34, 0.2) for i in range(4)]) for k in range(2)]
+  | mat("leaf", color=(0.38, 0.72, 0.28), roughness=0.8)
+
+# ---------------------------------------------------------------- the windmill pump over the stock tank (back right)
+wx = 5.33
+wy = 5.33
+def legs(k=0) = tube([(0.45, 0.45, 0), (0.18, 0.18, 3.9)], r=0.065) | rot(0, 0, 90*k)
+def hw(z=0) = 0.45-0.27*z/3.9
+def lvl(z=0) = union([box(2*hw(z), 0.07, 0.07, at=(0, -hw(z), z)), box(2*hw(z), 0.07, 0.07, at=(0, hw(z), z)), box(0.07, 2*hw(z), 0.07, at=(-hw(z), 0, z)), box(0.07, 2*hw(z), 0.07, at=(hw(z), 0, z))])
+def diag(i=0, f=0) = tube([(-hw(0.3+i*1.2), -hw(0.3+i*1.2), 0.3+i*1.2), (hw(1.5+i*1.2), -hw(1.5+i*1.2), 1.5+i*1.2)], r=0.03) | rot(0, 0, 90*f)
+def face(f=0) = union([diag(i, f) for i in range(3)])
+tower = union([legs(k) for k in range(4)]) | add(union([lvl(0.3+i*1.2) for i in range(4)])) | add(union([face(f) for f in range(4)])) | move(wx, wy, 0)
+  | mat("steel_dark", color=(0.38, 0.40, 0.48), roughness=0.5, metallic=0.5)
+head = box(0.4, 0.7, 0.32) | bevel(all, 0.06, segs=2) | move(wx, wy, 3.95)
+  | add(box(0.12, 1.5, 0.09) | bevel(all, 0.02, segs=1) | move(wx, wy+0.85, 3.95))
+  | add(box(0.05, 0.5, 0.55) | bevel(all, 0.015, segs=1) | move(wx, wy+1.55, 3.95))
+  | mat("steel", color=(0.58, 0.64, 0.70), roughness=0.4, metallic=0.5)
+wheel = torus(0.85, 0.045, segs=36) | rot(90, 0, 0) | move(wx, wy-0.55, 3.95)
+  | add(cyl(0.12, 0.12, segs=14, axis=y, at=(wx, wy-0.5, 3.95)))
+  | add([box(0.5, 0.025, 0.2) | move(0.45, 0, 0) | rot(0, 30*k, 0) | move(wx, wy-0.55, 3.95) for k in range(12)])
+  | mat("steel", color=(0.58, 0.64, 0.70), roughness=0.4, metallic=0.5)
+spout = tube([(wx, wy-0.2, 0.9), (wx, 4.2, 0.9), (wx, 4.12, 0.62)], r=0.07)
+  | mat("steel_dark", color=(0.38, 0.40, 0.48), roughness=0.5, metallic=0.5)
+tank = pipe(0.93, 0.8, 0.6) | move(wx, 3.6, 0.3)
+  | add(torus(0.93, 0.035, segs=32) | move(wx, 3.6, 0.18))
+  | add(torus(0.93, 0.035, segs=32) | move(wx, 3.6, 0.45))
+  | mat("tank_steel", color=(0.56, 0.62, 0.68), roughness=0.45, metallic=0.5)
+water = cyl(0.82, 0.5, segs=32) | move(wx, 3.6, 0.27)
+  | mat("water", color=(0.36, 0.70, 0.96), roughness=0.35)
