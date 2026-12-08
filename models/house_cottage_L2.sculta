@@ -1,0 +1,109 @@
+# house_cottage (Home) L2 renovated (1980s to 2000s), "white" base variant, from art/tools/isokit/buildings/house_cottage_hd.py.
+# The L1 house with the attic converted (a gabled dormer at the front, gable windows), white two-light casements,
+# a small brick porch with a tiled pent roof, a satellite dish, wheelie bins, a concrete-paver path. Sizes: isokit px / 37.5 = m (1 cell = 80 px = 2.133 m).
+# Z up, the front faces -y. Colours: Resurrect 64.
+
+p = 1/37.5
+L = 100*p
+D = 80*p
+W = 112*p
+B = 14*p
+R = 60*p
+o = 10*p
+t = 0.14
+s = R/(D/2)
+r = 0.06
+f = 3*p
+Zc = W+R+24*p
+c = 80*p
+
+# window pieces built at the origin facing -y (wall face at y=0), placed per face below
+def wglass(w=36*p, h=53*p) = box(w, 0.01, h, at=(0, r-0.005, 0))
+def wframe(w=36*p, h=53*p) = [box(w, 0.04, f, at=(0, r-0.03, h/2-f/2)), box(w, 0.04, f, at=(0, r-0.03, -h/2+f/2)), box(f, 0.04, h, at=(-w/2+f/2, r-0.03, 0)), box(f, 0.04, h, at=(w/2-f/2, r-0.03, 0)), box(f*0.6, 0.04, h, at=(0, r-0.03, 0)), box(w, 0.04, f*0.6, at=(0, r-0.03, 0))]
+def cframe1(w=16*p, h=22*p) = [box(w, 0.04, f, at=(0, r-0.03, h/2-f/2)), box(w, 0.04, f, at=(0, r-0.03, -h/2+f/2)), box(f, 0.04, h, at=(-w/2+f/2, r-0.03, 0)), box(f, 0.04, h, at=(w/2-f/2, r-0.03, 0))]
+def cframe(w=36*p, h=53*p) = cframe1(w, h) | add(box(2*p, 0.04, h, at=(0, r-0.03, 0)))
+def wtrim(w=36*p, h=53*p) = [box(w+8*p, 6*p+r, 4*p, at=(0, (r-6*p)/2, -h/2-2*p)), box(w+6*p, 0.03, 7*p, at=(0, -0.005, h/2+3.5*p))]
+
+# walls and gables in one solid: the gable profile (y, z) extruded along x, openings cut (the front door opens into the porch)
+walls = extrude2d([(0,0), (0,D), (-W,D), (-(W+R),D/2), (-W,0)], 0, L) | rot(0,90,0)
+  | cut(box(36*p, 2*r, 53*p), at=(28*p, 0, 58.5*p))
+  | cut(box(36*p, 2*r, 53*p), at=(64*p, D, 58.5*p))
+  | cut(box(32*p, 0.16, 86*p), at=(24*p, D, 57*p))
+  | cut(box(2*r, 36*p, 53*p), at=(L, 40*p, 58.5*p))
+  | cut(box(2*r, 36*p, 53*p), at=(0, 40*p, 58.5*p))
+  | cut(box(2*r, 16*p, 22*p), at=(L, 40*p, 137*p))
+  | cut(box(2*r, 16*p, 22*p), at=(0, 40*p, 137*p))
+  | mat("painted_brick", color=(1, 1, 1), roughness=0.9)
+
+plinth = box(L+4*p, D+4*p, B, at=(L/2, D/2, B/2))
+  | cut(box(32*p, 0.2, 2*B), at=(24*p, D, B))
+  | mat("plinth", color=(0.780, 0.863, 0.816), roughness=0.9)
+
+# the converted attic: a gabled dormer on the front slope over the left window, under the chimney
+dormer = extrude2d([(10*p,118*p), (40*p,118*p), (40*p,150*p), (25*p,165*p), (10*p,150*p)], -34*p, -4*p) | rot(90,0,0)
+  | cut(box(22*p, 2*r, 22*p), at=(25*p, 4*p, 136*p))
+  | mat("painted_brick", color=(1, 1, 1), roughness=0.9)
+
+# brick porch round the front door, a plain plank door, small side windows, a tiled pent roof
+porch = box(44*p, 20*p, 88*p, at=(75*p, -10*p, 44*p))
+  | cut(box(30*p, 0.16, 78*p), at=(75*p, -20*p, 43*p))
+  | cut(box(2*r, 10*p, 26*p), at=(97*p, -10*p, 53*p))
+  | cut(box(2*r, 10*p, 26*p), at=(53*p, -10*p, 53*p))
+  | mat("painted_brick", color=(1, 1, 1), roughness=0.9)
+
+# clay tile roofs: the main slab on the gable lines (eaves o proud all round, tile courses as lips), the dormer's, the porch's
+roof = extrude2d([(-(W-s*o),-o), (-(W+R),D/2), (-(W-s*o),D+o), (-(W-s*o+t),D+o), (-(W+R+t),D/2), (-(W-s*o+t),-o)], -o, L+o) | rot(0,90,0)
+  | add([box(L+2*o, 0.07, 0.035, at=(L/2, -o+(i+0.3)*(D/2+o)/7, W-s*o+t+s*(i+0.3)*(D/2+o)/7)) for i in range(7)])
+  | add([box(L+2*o, 0.07, 0.035, at=(L/2, D+o-(i+0.3)*(D/2+o)/7, W-s*o+t+s*(i+0.3)*(D/2+o)/7)) for i in range(7)])
+  | add(extrude2d([(5*p,145*p), (25*p,165*p), (45*p,145*p), (45*p,151*p), (25*p,171*p), (5*p,151*p)], -36*p, 1*p) | rot(90,0,0))
+  | add(extrude2d([(-107*p,2*p), (-92*p,-25*p), (-86*p,-25*p), (-101*p,2*p)], 48*p, 102*p) | rot(0,90,0))
+  | mat("clay_tiles", color=(0.804, 0.408, 0.239), roughness=0.8)
+
+ridge = box(L+2*o, 0.16, 0.12, at=(L/2, D/2, W+R+t-0.01)) | mat("ridge_tiles", color=(0.620, 0.271, 0.224), roughness=0.8)
+
+barge = [extrude2d([(-(W-s*o-0.1),-o), (-(W+R-0.1),D/2), (-(W-s*o-0.1),D+o), (-(W-s*o+0.02),D+o), (-(W+R+0.02),D/2), (-(W-s*o+0.02),-o)], -o-0.01+k*(L+2*o-0.03), -o+0.04+k*(L+2*o-0.03)) | rot(0,90,0) for k in range(2)]
+  | add(extrude2d([(5*p,142*p), (25*p,162*p), (45*p,142*p), (45*p,145.5*p), (25*p,165.5*p), (5*p,145.5*p)], -0.5*p, 1.5*p) | rot(90,0,0))
+  | mat("bargeboards", color=(0.271, 0.161, 0.247), roughness=0.7)
+
+# chimney in clay brick the colour of the roof, at the left end on the ridge
+chimney = box(20*p, 20*p, Zc-W, at=(20*p, D/2, (W+Zc)/2))
+  | add(box(25*p, 25*p, 4*p, at=(20*p, D/2, Zc-7*p)))
+  | add(box(24*p, 24*p, 3*p, at=(20*p, D/2, Zc-1.5*p)))
+  | mat("chimney_brick", color=(0.620, 0.271, 0.224), roughness=0.9)
+pots = [cyl(3.5*p, 10*p, segs=16, at=(20*p, D/2+(2*k-1)*5*p, Zc+5*p)) for k in range(2)] | mat("chimney_pots", color=(0.804, 0.408, 0.239), roughness=0.8)
+
+# windows: front, back, right, left; the attic's gable windows and dormer; the porch's side windows
+glass = [wglass() | move(28*p, 0, 58.5*p), wglass() | rot(0,0,180) | move(64*p, D, 58.5*p), wglass() | rot(0,0,90) | move(L, 40*p, 58.5*p), wglass() | rot(0,0,-90) | move(0, 40*p, 58.5*p)]
+  | add([wglass(16*p, 22*p) | rot(0,0,90) | move(L, 40*p, 137*p), wglass(16*p, 22*p) | rot(0,0,-90) | move(0, 40*p, 137*p), wglass(22*p, 22*p) | move(25*p, 4*p, 136*p)])
+  | add([wglass(10*p, 26*p) | rot(0,0,90) | move(97*p, -10*p, 53*p), wglass(10*p, 26*p) | rot(0,0,-90) | move(53*p, -10*p, 53*p)])
+  | mat("glass", color=(0.302, 0.396, 0.706), roughness=0.1, metallic=0.2)
+frames = [cframe() | move(28*p, 0, 58.5*p), cframe() | rot(0,0,180) | move(64*p, D, 58.5*p), cframe() | rot(0,0,90) | move(L, 40*p, 58.5*p), cframe() | rot(0,0,-90) | move(0, 40*p, 58.5*p)]
+  | add([cframe1(16*p, 22*p) | rot(0,0,90) | move(L, 40*p, 137*p), cframe1(16*p, 22*p) | rot(0,0,-90) | move(0, 40*p, 137*p), cframe(22*p, 22*p) | move(25*p, 4*p, 136*p)])
+  | add([cframe1(10*p, 26*p) | rot(0,0,90) | move(97*p, -10*p, 53*p), cframe1(10*p, 26*p) | rot(0,0,-90) | move(53*p, -10*p, 53*p)])
+  | mat("window_frames", color=(0.780, 0.863, 0.816), roughness=0.4)
+trim = [wtrim() | move(28*p, 0, 58.5*p), wtrim() | rot(0,0,180) | move(64*p, D, 58.5*p), wtrim() | rot(0,0,90) | move(L, 40*p, 58.5*p), wtrim() | rot(0,0,-90) | move(0, 40*p, 58.5*p), box(38*p, 0.03, 7*p, at=(24*p, D+0.005, 103.5*p))]
+  | mat("sills_lintels", color=(0.608, 0.671, 0.698), roughness=0.9)
+
+# the green plank doors (porch front and back, plain), planks as dark joints, black hinges
+doors = [box(30*p, 0.03, 78*p, at=(75*p, -20*p+0.065, 43*p)), box(32*p, 0.03, 86*p, at=(24*p, D-0.065, 57*p))]
+  | mat("green_door", color=(0.137, 0.565, 0.388), roughness=0.7)
+joints = [box(0.012, 0.01, 78*p, at=(75*p+(k-1)*7.5*p, -20*p+0.048, 43*p)) for k in range(3)]
+  | add([box(0.012, 0.01, 86*p, at=(24*p+(k-1)*8*p, D-0.048, 57*p)) for k in range(3)])
+  | mat("door_joints", color=(0.086, 0.353, 0.298), roughness=0.8)
+iron = [box(22*p, 0.012, 2*p, at=(73*p, -20*p+0.047, 18*p+k*50*p)) for k in range(2)]
+  | add(box(2*p, 0.03, 2*p, at=(84*p, -20*p+0.04, 43*p)))
+  | mat("black_iron", color=(0.180, 0.133, 0.184), roughness=0.5, metallic=0.6)
+
+# satellite dish on the right gable under the eave
+dish = cyl(5.5*p, 1*p, segs=20, axis=x, at=(L+5*p, 65*p, 104*p)) | mat("dish", color=(0.780, 0.863, 0.816), roughness=0.5)
+dish_arm = [box(5*p, 1*p, 1*p, at=(L+2.5*p, 65*p, 104*p)), box(1*p, 1*p, 6*p, at=(L+7*p, 65*p, 101*p))] | mat("dish_arm", color=(0.384, 0.333, 0.396), roughness=0.5, metallic=0.5)
+
+# painted steps, concrete pavers to the lot edge, wheelie bins and a flower pot by the right gable, a shrub, the lawn lot (2 x 2 cells)
+step = [box(34*p, 8*p, 4*p, at=(75*p, -24*p, 2*p)), box(36*p, 0.18, B, at=(24*p, D+0.09, B/2))] | mat("step_paint", color=(0.780, 0.863, 0.816), roughness=0.9)
+pavers = [box(44*p, 4.6*p, 0.02, at=(75*p, -32.5*p-k*5*p, 0.01)) for k in range(2)] | mat("concrete_pavers", color=(0.608, 0.671, 0.698), roughness=0.95)
+bins = box(8*p, 8*p, 22*p, at=(L+12*p, D-4*p, 11*p)) | add(box(9*p, 9*p, 3*p, at=(L+12*p, D-4*p, 23.5*p))) | mat("bin_grey", color=(0.243, 0.208, 0.275), roughness=0.7)
+bin_teal = box(8*p, 8*p, 22*p, at=(L+12*p, D-13.6*p, 11*p)) | add(box(9*p, 9*p, 3*p, at=(L+12*p, D-13.6*p, 23.5*p))) | mat("bin_teal", color=(0.043, 0.369, 0.396), roughness=0.7)
+shrub = sphere(0.24, segs=12, rings=8, at=(30*p, -14*p, 0.20)) | mat("shrub", color=(0.086, 0.353, 0.298), roughness=1)
+flowerpot = cone(0.11, 0.14, 0.22, segs=12, at=(L+20*p, 40*p, 0.11)) | mat("terracotta", color=(0.620, 0.271, 0.224), roughness=0.9)
+flowers = sphere(0.13, segs=10, rings=6, at=(L+20*p, 40*p, 0.30)) | mat("flowers", color=(0.910, 0.231, 0.231), roughness=1)
+lot = box(2*c, 2*c, 0.06, at=(0.75*c, 0.5*c, -0.03)) | mat("lawn", color=(0.137, 0.565, 0.388), roughness=1)

@@ -1,0 +1,137 @@
+# house_cottage (Home), stylized toy version: the L1 house. L2 and L3 are layers evaluated on top of this file:
+#   cat house_cottage_base.sculta house_cottage_L2.sculta | sculta eval --scene -
+# Chunky proportions (short, wide, an oversized clay roof), a stone foundation of big uneven stones,
+# white plaster walls with timber beams, chunky clay tiles, a fat leaning chimney (the focal feature) and a big
+# green plank door. Every piece bevelled; small rotations from sin() keep it hand-made. Z up, front faces -y, metres.
+
+L = 3.0
+D = 2.4
+F = 0.42
+Wt = 2.32
+R = 1.45
+o = 0.42
+oe = 0.30
+ts = 0.12
+s = R/(D/2)
+th = atan(s)*180/pi
+Ls = (D/2+oe)/cos(atan(s))
+nr = 6
+tw = (L+2*o)/7
+c = 4.27
+rc = 0.1
+
+# ---------------------------------------------------------------- foundation: big uneven stones on a dark mortar core
+core = box(L+0.1, D+0.1, F-0.04, at=(L/2, D/2, (F-0.04)/2)) | mat("mortar", color=(0.36, 0.33, 0.33), roughness=0.95)
+def fstone(i=0, n=6, ln=3.2, side=0) = box(ln/n-0.03, 0.36, F+0.04*sin(i*2.1+side)-0.02) | bevel(all, 0.07, segs=2)
+  | rot(0, 2*sin(i*3.1+side), 3*sin(i*1.7+side*2)) | move(-ln/2+(i+0.5)*ln/n, 0, (F+0.04*sin(i*2.1+side)-0.02)/2)
+def frow(a=0, n=6, ln=3.2, side=0) = union([fstone(2*k+a, n, ln, side) for k in range(n/2)])
+stones_a = [frow(0, 6, L+0.2, 0) | move(L/2, -0.04, 0), frow(0, 6, L+0.2, 1) | rot(0,0,180) | move(L/2, D+0.04, 0), frow(0, 4, D-0.3, 2) | rot(0,0,90) | move(L+0.04, D/2, 0), frow(0, 4, D-0.3, 3) | rot(0,0,-90) | move(-0.04, D/2, 0)]
+  | mat("stone_sand", color=(0.80, 0.72, 0.58), roughness=0.85)
+stones_b = [frow(1, 6, L+0.2, 0) | move(L/2, -0.04, 0), frow(1, 6, L+0.2, 1) | rot(0,0,180) | move(L/2, D+0.04, 0), frow(1, 4, D-0.3, 2) | rot(0,0,90) | move(L+0.04, D/2, 0), frow(1, 4, D-0.3, 3) | rot(0,0,-90) | move(-0.04, D/2, 0)]
+  | mat("stone_grey", color=(0.62, 0.62, 0.66), roughness=0.85)
+
+# ---------------------------------------------------------------- white plaster walls and gables, openings recessed
+walls = box(L, D, Wt-F+0.1, at=(L/2, D/2, (Wt+F-0.1)/2)) | bevel(all, 0.06, segs=2)
+  | add(extrude2d([(-Wt+0.05,0.02), (-Wt+0.05,D-0.02), (-(Wt+R-0.05),D/2)], 0.03, L-0.03) | rot(0,90,0))
+  | cut(box(0.80, 2*rc, 0.85, at=(0.85, 0, 1.395)))
+  | cut(box(0.95, 0.3, 1.45, at=(2.10, 0, F+0.725)))
+  | cut(box(0.80, 2*rc, 0.85, at=(2.10, D, 1.395)))
+  | cut(box(0.85, 0.3, 1.50, at=(0.80, D, F+0.75)))
+  | cut(box(2*rc, 0.80, 0.85, at=(L, D/2, 1.395)))
+  | cut(box(2*rc, 0.80, 0.85, at=(0, D/2, 1.395)))
+  | mat("plaster", color=(0.97, 0.93, 0.85), roughness=0.75)
+
+# timber wall plates along the eaves and a beam over every window and door
+def beam(w=1.0) = box(w, 0.16, 0.16) | bevel(all, 0.04, segs=2)
+timber = [beam(L+0.12) | rot(1.2,0,0) | move(L/2, -0.03, Wt-0.06), beam(L+0.12) | rot(-1.2,0,0) | move(L/2, D+0.03, Wt-0.06)]
+  | add([beam(1.05) | rot(0,1.8,0) | move(0.85, -0.05, 1.90), beam(1.2) | rot(0,-1.5,0) | move(2.10, -0.05, F+1.54)])
+  | add([beam(1.05) | rot(0,-1.6,0) | move(2.10, D+0.05, 1.90), beam(1.1) | rot(0,1.4,0) | move(0.80, D+0.05, F+1.59)])
+  | add([beam(1.05) | rot(0,0,90) | rot(0,1.5,0) | move(L+0.05, D/2, 1.90), beam(1.05) | rot(0,0,90) | rot(0,-1.5,0) | move(-0.05, D/2, 1.90)])
+  | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+
+# ---------------------------------------------------------------- oversized clay roof: an underlay slab, chunky staggered tiles in two tones
+under = extrude2d([(-(Wt-s*oe),-oe), (-(Wt+R),D/2), (-(Wt-s*oe),D+oe), (-(Wt-s*oe+ts),D+oe), (-(Wt+R+ts),D/2), (-(Wt-s*oe+ts),-oe)], -o, L+o) | rot(0,90,0)
+  | mat("roof_under", color=(0.55, 0.22, 0.14), roughness=0.8)
+def tile(i=0, j=0, off=0, side=1) = box(tw-0.02, 1.45*Ls/nr, 0.11) | bevel(all, 0.035, segs=2)
+  | rot(0, 0, 1.2*sin(i*1.7+j*2.3+side)) | rot(side*th + 1.2*sin(i*2.9+j*1.3), 0, 0)
+  | move(-o+(i+0.5+off)*tw, D/2-side*(D/2+oe)*(1-(j+0.5)/nr), Wt+R-s*(D/2+oe)*(1-(j+0.5)/nr)+ts+0.07+0.012*j)
+def trow(j=0, a=0, n=4, side=1) = union([tile(2*k+a, j, 0.12*cos(j*pi), side) for k in range(n)])
+tiles_a = [trow(j, 0, 4, 1) for j in range(nr)] | add([trow(j, 0, 4, -1) for j in range(nr)])
+  | mat("clay_tile", color=(0.85, 0.42, 0.22), roughness=0.55)
+tiles_b = [trow(j, 1, 3, 1) for j in range(nr)] | add([trow(j, 1, 3, -1) for j in range(nr)])
+  | mat("clay_tile_warm", color=(0.93, 0.52, 0.26), roughness=0.55)
+ridge = cyl(0.17, L+2*o+0.06, segs=10, axis=x, at=(L/2, D/2, Wt+R+ts+0.14)) | bevel(all, 0.04, segs=2)
+  | mat("ridge_tile", color=(0.68, 0.28, 0.17), roughness=0.6)
+barge = [extrude2d([(-(Wt-s*oe-0.16),-oe-0.02), (-(Wt+R-0.16),D/2), (-(Wt-s*oe-0.16),D+oe+0.02), (-(Wt-s*oe+0.06),D+oe+0.02), (-(Wt+R+0.06),D/2), (-(Wt-s*oe+0.06),-oe-0.02)], -o-0.04+k*(L+2*o-0.06), -o+0.06+k*(L+2*o-0.06)) | rot(0,90,0) | bevel(all, 0.03, segs=1) for k in range(2)]
+  | mat("wood_dark", color=(0.40, 0.23, 0.13), roughness=0.7)
+
+# ---------------------------------------------------------------- the chimney: fat clay brick, stepped bands, a slight lean, two fat pots
+Zc = Wt+R+0.85
+chimney = box(0.66, 0.66, Zc-Wt) | bevel(all, 0.06, segs=2) | move(0, 0, (Zc-Wt)/2)
+  | add(box(0.78, 0.78, 0.14, at=(0, 0, Zc-Wt-0.34)) | bevel(all, 0.04, segs=2))
+  | add(box(0.82, 0.82, 0.16, at=(0, 0, Zc-Wt-0.04)) | bevel(all, 0.05, segs=2))
+  | rot(0, -2.5, 0) | move(0.62, D/2, Wt)
+  | mat("chimney_brick", color=(0.78, 0.33, 0.24), roughness=0.75)
+pots = [cyl(0.12, 0.34, segs=12) | bevel(all, 0.03, segs=1) | move(0, (2*k-1)*0.17, 0.17+0.02*k) | rot(0, -2.5, 0) | move(0.62-0.02, D/2, Zc+0.05) for k in range(2)]
+  | mat("terracotta", color=(0.88, 0.50, 0.30), roughness=0.6)
+
+# ---------------------------------------------------------------- windows: chunky white frames, 2 x 2 panes, stone sills, flower boxes
+def wglass(w=0.80, h=0.85) = box(w, 0.03, h, at=(0, rc-0.02, 0)) | bevel(all, 0.01, segs=1)
+def wframe(w=0.80, h=0.85) = union([box(w, 0.08, 0.1, at=(0, rc-0.05, h/2-0.05)), box(w, 0.08, 0.1, at=(0, rc-0.05, -h/2+0.05)), box(0.1, 0.08, h, at=(-w/2+0.05, rc-0.05, 0)), box(0.1, 0.08, h, at=(w/2-0.05, rc-0.05, 0)), box(0.07, 0.07, h, at=(0, rc-0.05, 0)), box(w, 0.07, 0.07, at=(0, rc-0.05, 0))]) | bevel(all, 0.02, segs=1)
+def wsill(w=0.80, h=0.85) = box(w+0.2, 0.26, 0.1, at=(0, -0.05, -h/2-0.05)) | bevel(all, 0.035, segs=2)
+glass = [wglass() | move(0.85, 0, 1.395), wglass() | rot(0,0,180) | move(2.10, D, 1.395), wglass() | rot(0,0,90) | move(L, D/2, 1.395), wglass() | rot(0,0,-90) | move(0, D/2, 1.395)]
+  | add(cyl(0.13, 0.03, segs=16, axis=y, at=(2.10, 0.06, F+1.15)))
+  | mat("glass", color=(0.55, 0.78, 0.95), roughness=0.08, metallic=0.1)
+frames = [wframe() | move(0.85, 0, 1.395), wframe() | rot(0,0,180) | move(2.10, D, 1.395), wframe() | rot(0,0,90) | move(L, D/2, 1.395), wframe() | rot(0,0,-90) | move(0, D/2, 1.395)]
+  | mat("window_white", color=(0.99, 0.98, 0.95), roughness=0.45)
+sills = [wsill() | move(0.85, 0, 1.395), wsill() | rot(0,0,180) | move(2.10, D, 1.395), wsill() | rot(0,0,90) | move(L, D/2, 1.395), wsill() | rot(0,0,-90) | move(0, D/2, 1.395)]
+  | mat("stone_sand", color=(0.80, 0.72, 0.58), roughness=0.85)
+def fbox(w=0.80) = box(w+0.1, 0.24, 0.2, at=(0, -0.17, 0)) | bevel(all, 0.04, segs=2)
+flowerboxes = [fbox() | move(0.85, 0, 0.82), fbox() | rot(0,0,90) | move(L, D/2, 0.82)]
+  | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+def bloom(i=0) = sphere(0.085, segs=10, rings=6, at=(-0.33+i*0.165, -0.17, 0.97+0.02*sin(i*2.7)))
+leaves = [sphere(0.13, segs=10, rings=6, at=(-0.30+k*0.2, -0.17, 0.92)) | scale(1,1,0.7) | move(0.85, 0, 0.28) for k in range(4)]
+  | add([sphere(0.13, segs=10, rings=6, at=(-0.30+k*0.2, -0.17, 0.92)) | scale(1,1,0.7) | move(0, 0, 0.28) | rot(0,0,90) | move(L, D/2, 0) for k in range(4)])
+  | mat("leaf", color=(0.38, 0.72, 0.28), roughness=0.8)
+blooms_red = [bloom(2*k) | move(0.85, 0, 0) for k in range(3)] | add([bloom(2*k) | rot(0,0,90) | move(L, D/2, 0) for k in range(3)])
+  | mat("bloom_red", color=(0.93, 0.25, 0.26), roughness=0.6)
+blooms_yellow = [bloom(2*k+1) | move(0.85, 0, 0) for k in range(2)] | add([bloom(2*k+1) | rot(0,0,90) | move(L, D/2, 0) for k in range(2)])
+  | mat("bloom_yellow", color=(0.99, 0.80, 0.25), roughness=0.6)
+
+# ---------------------------------------------------------------- the big green plank door (focal), brass furniture, a fat stone step
+def plank(i=0, w=0.95, h=1.45) = box(w/3-0.015, 0.09, h-0.02+0.02*sin(i*2.2)) | bevel(all, 0.025, segs=2) | rot(0, 0.8*sin(i*3.3), 0) | move(-w/3+i*w/3, 0, 0)
+door = union([plank(k) for k in range(3)]) | cut(cyl(0.13, 0.3, segs=16, axis=y, at=(0, 0, 0.425))) | move(2.10, 0.07, F+0.725)
+  | add(union([plank(k, 0.85, 1.5) for k in range(3)]) | move(0.80, D-0.07, F+0.75))
+  | mat("door_green", color=(0.25, 0.62, 0.38), roughness=0.55)
+brass = torus(0.15, 0.035, segs=20) | rot(90,0,0) | move(2.10, 0.02, F+1.15)
+  | add(sphere(0.05, segs=10, rings=6, at=(2.45, 0.0, F+0.70)))
+  | add([box(0.5, 0.03, 0.06, at=(1.95, 0.02, F+0.25+k*0.85)) | bevel(all, 0.01, segs=1) for k in range(2)])
+  | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+steps = box(1.25, 0.55, 0.22) | bevel(all, 0.06, segs=2) | rot(0, 0, 2) | move(2.10, -0.30, 0.11)
+  | add(box(1.1, 0.45, 0.2) | bevel(all, 0.06, segs=2) | rot(0, 0, -1.5) | move(0.80, D+0.24, 0.10))
+  | mat("stone_grey", color=(0.62, 0.62, 0.66), roughness=0.85)
+
+# lantern by the door: dark iron with a brass cap, warm glass
+lantern = box(0.18, 0.18, 0.28) | bevel(all, 0.03, segs=1) | move(2.75, -0.16, 1.62)
+  | add(box(0.06, 0.2, 0.05, at=(2.75, -0.06, 1.54)))
+  | mat("iron", color=(0.20, 0.18, 0.20), roughness=0.5, metallic=0.6)
+lantern_cap = cone(0.15, 0.04, 0.12, segs=4) | rot(0,0,45) | move(2.75, -0.16, 1.82) | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+lantern_glass = box(0.13, 0.13, 0.22, at=(2.75, -0.16, 1.62)) | mat("lantern_glow", color=(1.0, 0.85, 0.45), emissive=(1.0, 0.75, 0.3), roughness=0.2)
+
+# ---------------------------------------------------------------- props: a barrel water butt, a crate, a shrub, a flower pot, flagstones, the lawn lot
+barrel = cyl(0.27, 0.78, segs=14) | bevel(all, 0.05, segs=2) | move(L+0.42, D-0.65, 0.39)
+  | mat("wood", color=(0.55, 0.33, 0.18), roughness=0.7)
+hoops = [torus(0.275, 0.025, segs=20) | move(L+0.42, D-0.65, 0.16+k*0.46) for k in range(2)]
+  | mat("iron", color=(0.20, 0.18, 0.20), roughness=0.5, metallic=0.6)
+crate = box(0.42, 0.42, 0.40) | bevel(all, 0.05, segs=2) | rot(0, 0, 12) | move(L+0.40, D-1.22, 0.20)
+  | mat("wood_light", color=(0.74, 0.52, 0.30), roughness=0.75)
+shrub = [sphere(0.27, segs=12, rings=8, at=(0.30, -0.50, 0.26)), sphere(0.22, segs=12, rings=8, at=(0.62, -0.46, 0.21)), sphere(0.18, segs=12, rings=8, at=(0.46, -0.62, 0.36))]
+  | mat("shrub", color=(0.33, 0.66, 0.28), roughness=0.85)
+pot = cone(0.13, 0.17, 0.28, segs=12) | bevel(all, 0.02, segs=1) | move(2.95, -0.45, 0.14)
+  | mat("terracotta", color=(0.88, 0.50, 0.30), roughness=0.6)
+pot_bloom = [sphere(0.09, segs=10, rings=6, at=(2.95+0.07*cos(k*2.1), -0.45+0.07*sin(k*2.1), 0.36+0.03*k)) for k in range(3)]
+  | mat("bloom_red", color=(0.93, 0.25, 0.26), roughness=0.6)
+path = [cyl(0.24-0.02*k, 0.06, segs=7) | bevel(all, 0.02, segs=1) | rot(0,0,17*k) | move(2.10+0.12*sin(k*2.4+1), -0.75-0.42*k, 0.03) for k in range(2)]
+  | mat("stone_grey", color=(0.62, 0.62, 0.66), roughness=0.85)
+lot = box(c, c, 0.14) | bevel(top_rim, 0.05, segs=2) | move(L/2, D/2-0.75, -0.07)
+  | mat("grass", color=(0.50, 0.82, 0.32), roughness=0.9)

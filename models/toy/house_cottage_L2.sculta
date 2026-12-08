@@ -1,0 +1,91 @@
+# house_cottage L2 renovated, stylized: a layer on top of house_cottage_base.sculta
+#   cat house_cottage_base.sculta house_cottage_L2.sculta | sculta eval --scene -
+# The same house grown: the attic converted (a gabled dormer at the front, gable windows), white two-light casements,
+# stone quoins on every corner, a porch on a stone base with a tiled pent roof, a satellite dish, wheelie bins,
+# concrete pavers, a flower pot by the right gable. The lantern, water butt, path and the bare front step go.
+
+del("lantern")
+del("lantern_cap")
+del("lantern_glass")
+del("barrel")
+del("hoops")
+del("path")
+
+# gable windows for the converted attic
+walls = walls | cut(box(2*rc, 0.50, 0.58, at=(L, D/2, Wt+0.52))) | cut(box(2*rc, 0.50, 0.58, at=(0, D/2, Wt+0.52)))
+  | mat("plaster", color=(0.97, 0.93, 0.85), roughness=0.75)
+
+# stone quoins up every corner, long and short in turn
+def quoin(k=0) = box(0.34+0.08*cos(k*pi), 0.34-0.08*cos(k*pi), 0.32) | bevel(all, 0.05, segs=2) | rot(0, 0, 1.5*sin(k*2.7))
+  | move((0.34+0.08*cos(k*pi))/2-0.06, (0.34-0.08*cos(k*pi))/2-0.06, F+0.18+k*0.36)
+def corner() = union([quoin(k) for k in range(5)])
+quoins = [corner(), corner() | rot(0,0,90) | move(L, 0, 0), corner() | rot(0,0,180) | move(L, D, 0), corner() | rot(0,0,-90) | move(0, D, 0)]
+  | mat("stone_sand", color=(0.80, 0.72, 0.58), roughness=0.85)
+
+# the dormer on the front slope, right of the chimney: plaster cheeks, a tiled gable roof, a ridge roll
+dx0 = 0.98
+dx1 = 1.74
+dxc = (dx0+dx1)/2
+dormer = extrude2d([(dx0, 2.45), (dx1, 2.45), (dx1, 3.40), (dxc, 3.78), (dx0, 3.40)], -1.0, -0.15) | rot(90,0,0) | bevel(all, 0.04, segs=2)
+  | cut(box(0.50, 2*rc, 0.50, at=(dxc, 0.15, 3.05)))
+  | mat("plaster", color=(0.97, 0.93, 0.85), roughness=0.75)
+dormer_roof = extrude2d([(dx0-0.14, 3.26), (dxc, 3.78), (dx1+0.14, 3.26), (dx1+0.14, 3.42), (dxc, 3.94), (dx0-0.14, 3.42)], -1.15, -0.02) | rot(90,0,0) | bevel(all, 0.04, segs=2)
+  | mat("clay_tile", color=(0.85, 0.42, 0.22), roughness=0.55)
+dormer_ridge = cyl(0.11, 1.15, segs=10, axis=y, at=(dxc, 0.58, 3.96)) | bevel(all, 0.03, segs=1)
+  | mat("ridge_tile", color=(0.68, 0.28, 0.17), roughness=0.6)
+dormer_barge = extrude2d([(dx0-0.16, 3.16), (dxc, 3.70), (dx1+0.16, 3.16), (dx1+0.16, 3.28), (dxc, 3.82), (dx0-0.16, 3.28)], -0.06, 0.0) | rot(90,0,0) | bevel(all, 0.02, segs=1)
+  | mat("wood_dark", color=(0.40, 0.23, 0.13), roughness=0.7)
+
+# the porch round the front door: a stone base, plaster walls, a plank door, little side windows, a tiled pent roof
+porch = box(1.24, 0.76, 1.30) | bevel(all, 0.05, segs=2) | move(2.10, -0.38, 0.30+0.65)
+  | cut(box(0.76, 0.3, 1.20, at=(2.10, -0.76, 0.30+0.60)))
+  | cut(box(2*rc, 0.30, 0.42, at=(2.72, -0.40, 1.10)))
+  | cut(box(2*rc, 0.30, 0.42, at=(1.48, -0.40, 1.10)))
+  | mat("plaster", color=(0.97, 0.93, 0.85), roughness=0.75)
+porch_base = box(1.34, 0.84, 0.34) | bevel(all, 0.06, segs=2) | rot(0, 0, 0.8) | move(2.10, -0.40, 0.17)
+  | mat("stone_grey", color=(0.62, 0.62, 0.66), roughness=0.85)
+porch_roof = extrude2d([(-2.08, 0.10), (-1.70, -0.98), (-1.56, -0.98), (-1.94, 0.10)], 1.36, 2.84) | rot(0,90,0) | bevel(all, 0.04, segs=2)
+  | add([box(0.36, 0.44, 0.09) | bevel(all, 0.03, segs=1) | rot(-19+1.5*sin(k*2.3), 0, 1.5*sin(k*1.9)) | move(1.53+k*0.385, -0.30, 1.99) for k in range(4)])
+  | add([box(0.36, 0.44, 0.09) | bevel(all, 0.03, segs=1) | rot(-19+1.5*sin(k*1.3), 0, 1.5*sin(k*2.9)) | move(1.53+k*0.385, -0.70, 1.85) for k in range(4)])
+  | mat("clay_tile_warm", color=(0.93, 0.52, 0.26), roughness=0.55)
+
+# white two-light casements everywhere, the attic's and the porch's included
+def cframe1(w=0.5, h=0.5) = union([box(w, 0.08, 0.1, at=(0, rc-0.05, h/2-0.05)), box(w, 0.08, 0.1, at=(0, rc-0.05, -h/2+0.05)), box(0.1, 0.08, h, at=(-w/2+0.05, rc-0.05, 0)), box(0.1, 0.08, h, at=(w/2-0.05, rc-0.05, 0))]) | bevel(all, 0.02, segs=1)
+def cframe(w=0.80, h=0.85) = cframe1(w, h) | add(box(0.08, 0.07, h, at=(0, rc-0.05, 0)))
+frames = [cframe() | move(0.85, 0, 1.395), cframe() | rot(0,0,180) | move(2.10, D, 1.395), cframe() | rot(0,0,90) | move(L, D/2, 1.395), cframe() | rot(0,0,-90) | move(0, D/2, 1.395)]
+  | add([cframe1(0.50, 0.58) | rot(0,0,90) | move(L, D/2, Wt+0.52), cframe1(0.50, 0.58) | rot(0,0,-90) | move(0, D/2, Wt+0.52), cframe(0.50, 0.50) | move(dxc, 0.15, 3.05)])
+  | add([cframe1(0.30, 0.42) | rot(0,0,90) | move(2.72, -0.40, 1.10), cframe1(0.30, 0.42) | rot(0,0,-90) | move(1.48, -0.40, 1.10)])
+  | mat("window_white", color=(0.99, 0.98, 0.95), roughness=0.45)
+glass = [wglass() | move(0.85, 0, 1.395), wglass() | rot(0,0,180) | move(2.10, D, 1.395), wglass() | rot(0,0,90) | move(L, D/2, 1.395), wglass() | rot(0,0,-90) | move(0, D/2, 1.395)]
+  | add([wglass(0.50, 0.58) | rot(0,0,90) | move(L, D/2, Wt+0.52), wglass(0.50, 0.58) | rot(0,0,-90) | move(0, D/2, Wt+0.52), wglass(0.50, 0.50) | move(dxc, 0.15, 3.05)])
+  | add([wglass(0.30, 0.42) | rot(0,0,90) | move(2.72, -0.40, 1.10), wglass(0.30, 0.42) | rot(0,0,-90) | move(1.48, -0.40, 1.10)])
+  | mat("glass", color=(0.55, 0.78, 0.95), roughness=0.08, metallic=0.1)
+
+# the same green plank door, now in the porch front; the back door unchanged
+door = union([plank(k, 0.76, 1.20) for k in range(3)]) | move(2.10, -0.76+0.07, 0.30+0.60)
+  | add(union([plank(k, 0.85, 1.5) for k in range(3)]) | move(0.80, D-0.07, F+0.75))
+  | mat("door_green", color=(0.25, 0.62, 0.38), roughness=0.55)
+brass = sphere(0.05, segs=10, rings=6, at=(2.38, -0.76+0.02, 0.92))
+  | add([box(0.4, 0.03, 0.06, at=(1.97, -0.76+0.02, 0.45+k*0.85)) | bevel(all, 0.01, segs=1) for k in range(2)])
+  | mat("brass", color=(0.92, 0.70, 0.28), roughness=0.3, metallic=0.85)
+steps = box(0.95, 0.36, 0.16) | bevel(all, 0.05, segs=2) | rot(0, 0, -1.5) | move(2.10, -0.98, 0.08)
+  | add(box(1.1, 0.45, 0.2) | bevel(all, 0.06, segs=2) | rot(0, 0, -1.5) | move(0.80, D+0.24, 0.10))
+  | mat("stone_grey", color=(0.62, 0.62, 0.66), roughness=0.85)
+pavers = box(0.66, 0.55, 0.07) | bevel(all, 0.025, segs=1) | rot(0, 0, 1.2) | move(2.10, -1.40, 0.035)
+  | mat("concrete", color=(0.80, 0.78, 0.74), roughness=0.9)
+
+# satellite dish on the right gable, wheelie bins by the back corner, a flower pot at the front corner
+dish = cone(0.30, 0.06, 0.12, segs=18, axis=x) | bevel(all, 0.02, segs=1) | rot(0, -12, -20) | move(L+0.20, D-0.55, Wt+0.22)
+  | mat("dish_white", color=(0.95, 0.95, 0.93), roughness=0.4)
+dish_arm = box(0.20, 0.06, 0.06) | bevel(all, 0.015, segs=1) | move(L+0.08, D-0.55, Wt+0.22)
+  | add(box(0.05, 0.05, 0.26, at=(L+0.32, D-0.55, Wt+0.12)))
+  | mat("iron", color=(0.20, 0.18, 0.20), roughness=0.5, metallic=0.6)
+def bin(y=0) = box(0.44, 0.44, 0.80) | bevel(all, 0.06, segs=2) | move(L+0.36, y, 0.40) | add(box(0.50, 0.50, 0.08) | bevel(all, 0.03, segs=1) | move(L+0.36, y, 0.84))
+bin_slate = bin(D-0.28) | mat("bin_slate", color=(0.30, 0.36, 0.48), roughness=0.6)
+bin_green = bin(D-0.78) | mat("bin_green", color=(0.20, 0.56, 0.42), roughness=0.6)
+crate = box(0.42, 0.42, 0.40) | bevel(all, 0.05, segs=2) | rot(0, 0, 12) | move(L+0.40, D-1.35, 0.20)
+  | mat("wood_light", color=(0.74, 0.52, 0.30), roughness=0.75)
+pot = cone(0.13, 0.17, 0.28, segs=12) | bevel(all, 0.02, segs=1) | move(L+0.42, 0.30, 0.14)
+  | mat("terracotta", color=(0.88, 0.50, 0.30), roughness=0.6)
+pot_bloom = [sphere(0.09, segs=10, rings=6, at=(L+0.42+0.07*cos(k*2.1), 0.30+0.07*sin(k*2.1), 0.36+0.03*k)) for k in range(3)]
+  | mat("bloom_red", color=(0.93, 0.25, 0.26), roughness=0.6)
