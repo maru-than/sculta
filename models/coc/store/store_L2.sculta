@@ -1,0 +1,108 @@
+# Convenience store, level 2: the full Y2K shop. A layer on store_base.sculta (same box, same shopfront, same cup).
+# The one idea: plain becomes glossy and rounded. Asphalt -> paving; square posts -> round gloss columns; the fabric
+# awning -> a curved aqua canopy on silver ribs; the box sign -> a pill sign with bubbles; the shopfront lit
+# from inside; a gloss roof with a bubble skylight; a lime and aqua swoosh on the plain wall. Goods outside grow with
+# the level: a lit vending machine, bollards, a pylon sign, a ball shrub.
+
+del("ground_asphalt")
+del("parking_lines")
+del("awning")
+del("awning_edge")
+del("sign")
+del("sign_face")
+del("sign_orb")
+del("shop_sheen")
+
+# ---------------------------------------------------------------- ground: big cool pavers on a bed
+gx0 = -0.40
+gyb = -1.10
+gs = 0.95
+ground_bed = box(5*gs, 5*gs, 0.09, at=(gx0+2.5*gs, gyb+2.5*gs, 0), z0=0)
+  | mat("joint_dark", color=(0.30, 0.31, 0.36), roughness=0.95)
+paving = [box(gs-0.045, gs-0.045, 0.13, z0=0) | bevel(all, 0.035, segs=1) | move(gx0+(n % 5 + 0.5)*gs, gyb+(floor(n/5)+0.5)*gs, 0) for n in range(25)]
+  | mat("paver_cool", color=(0.81, 0.83, 0.87), roughness=0.9)
+
+# ---------------------------------------------------------------- body: clean white panels, round gloss columns, the swoosh
+panels_south = [box(pw-0.04, 0.10, ph-0.04) | bevel(all, 0.03, segs=1) | move(c+(n % 4 + 0.5)*pw, 0, P+(floor(n/4)+0.5)*ph) for n in range(12)]
+  | mat("panel_white", color=(0.98, 0.98, 0.99), roughness=0.6)
+panels_east = panels_east | mat("panel_white", color=(0.98, 0.98, 0.99), roughness=0.6)
+corners = [cyl(0.27, H-P+0.02, segs=14, at=(0.14, 0.14, 0), z0=P), cyl(0.27, H-P+0.02, segs=14, at=(L-0.14, 0.14, 0), z0=P), cyl(0.27, H-P+0.02, segs=14, at=(L-0.14, D-0.14, 0), z0=P)]
+  | mat("silver_gloss", color=(0.88, 0.90, 0.94), roughness=0.25)
+def wave(i=0, m=14, xa=0.5, xb=3.1, zc=1.7, amp=0.2, w0=0.26, ph0=0) = (xa + (xb-xa)*((m-0.5)-abs(i-(m-0.5)))/(m-1), zc + amp*sin(ph0 + 2*pi*0.8*((m-0.5)-abs(i-(m-0.5)))/(m-1)) + clamp((m-0.5-i)*1000, -1, 1)*0.5*w0*(0.18+0.82*sin(pi*((m-0.5)-abs(i-(m-0.5)))/(m-1))))
+swoosh_lime = extrude2d([wave(i, 14, 0.45, 2.75, 1.80, 0.24, 0.42, 0) for i in range(28)], 0, 0.05) | rot(90, 0, 0) | move(0, -0.045, 0)
+  | mat("lime_lit", color=(0.70, 0.92, 0.30), emissive=(0.62, 0.88, 0.22), emissive_strength=0.45, roughness=0.2)
+swoosh_aqua = extrude2d([wave(i, 14, 0.60, 2.70, 1.36, 0.18, 0.22, 0.6) for i in range(28)], 0, 0.05) | rot(90, 0, 0) | move(0, -0.045, 0)
+  | mat("aqua_lit", color=(0.30, 0.80, 0.94), emissive=(0.22, 0.76, 0.92), emissive_strength=0.45, roughness=0.2)
+
+# a strip of cyan light under the parapet on both visible walls
+led_strip = [box(L-0.50, 0.05, 0.09, at=(L/2, -0.07, H-0.12)), box(0.05, D-0.50, 0.09, at=(L+0.07, D/2, H-0.12))]
+  | mat("led_cyan", color=(0.50, 0.92, 1.0), emissive=(0.45, 0.92, 1.0), emissive_strength=1.3, roughness=0.3)
+
+# ---------------------------------------------------------------- shopfront: lit from inside, shelves as flat shapes
+shop_glass = box(0.04, gy1-gy0, gz1-gz0, at=(L-0.12, (gy0+gy1)/2, (gz0+gz1)/2))
+  | mat("glass_lit_aqua", color=(0.55, 0.80, 0.88), emissive=(0.72, 0.94, 1.0), emissive_strength=0.75, roughness=0.3)
+shop_shelves = [box(0.02, 0.46, 0.07, at=(L-0.095, 0.76+(k % 2)*1.48, 0.72+floor(k/2)*0.32)) for k in range(6)]
+  | mat("shelf_shadow", color=(0.22, 0.50, 0.62), emissive=(0.20, 0.46, 0.58), emissive_strength=0.6, roughness=0.9)
+shop_goods = [box(0.02, 0.09, 0.10, at=(L-0.093, 0.62+(k % 3)*0.14+floor(k/6)*1.48, 0.82+(floor(k/3) % 2)*0.32)) for k in range(12)]
+  | mat("goods_tangerine", color=(0.98, 0.58, 0.20), emissive=(0.98, 0.52, 0.16), emissive_strength=0.7, roughness=0.9)
+
+# ---------------------------------------------------------------- belt: a curved gloss canopy on silver ribs
+def arc(i=0, m=7, r0=0.90, t=0.12) = ((r0-t/2+clamp((m-0.5-i)*1000, -1, 1)*t/2)*cos((90-35*((m-0.5)-abs(i-(m-0.5)))/(m-1))*pi/180), 1.45+(r0-t/2+clamp((m-0.5-i)*1000, -1, 1)*t/2)*sin((90-35*((m-0.5)-abs(i-(m-0.5)))/(m-1))*pi/180))
+canopy = extrude2d([arc(i) for i in range(14)], -(gy1+0.22), -(gy0-0.22)) | rot(90, 0, 0) | move(L+0.03, 0, 0)
+  | mat("canopy_aqua", color=(0.40, 0.82, 0.94), roughness=0.2)
+def rib(y=0) = tube([(L+0.03+0.93*cos((90-35*k/3)*pi/180), y, 1.45+0.93*sin((90-35*k/3)*pi/180)) for k in range(4)], r=0.05)
+canopy_ribs = [rib(0.36+1.14*j) for j in range(3)]
+  | add(cyl(0.065, gy1-gy0+0.52, segs=8, axis=y, at=(L+0.03+0.93*cos(55*pi/180), 1.50, 1.45+0.93*sin(55*pi/180))))
+  | mat("silver_gloss", color=(0.88, 0.90, 0.94), roughness=0.25)
+
+# ---------------------------------------------------------------- top: a gloss roof, a bubble skylight, the air unit set straight
+roof_rim = roof_rim | mat("silver_gloss", color=(0.88, 0.90, 0.94), roughness=0.25)
+roof_field = box(L-0.38, D-0.38, 0.10, at=(L/2, D/2, 0), z0=H+0.04)
+  | mat("aqua_gloss", color=(0.22, 0.74, 0.90), roughness=0.2)
+bubble = sphere(0.50, segs=14, rings=10) | scale(1, 1, 0.62) | intersect(box(2, 2, 1, at=(0, 0, 0.5))) | move(2.40, 0.86, H+0.12)
+  | mat("lid_clear", color=(0.74, 0.93, 0.98), roughness=0.15)
+bubble_ring = cyl(0.56, 0.10, segs=14, at=(2.40, 0.86, H+0.14))
+  | mat("silver_gloss", color=(0.88, 0.90, 0.94), roughness=0.25)
+air_unit = box(0.95, 0.75, 0.50, z0=0) | bevel(all, 0.06, segs=2) | move(2.62, 2.18, H+0.14)
+  | mat("silver", color=(0.74, 0.76, 0.81), roughness=0.6)
+air_fan = cyl(0.27, 0.05, segs=10) | move(2.62, 2.18, H+0.655)
+  | mat("grille_dark", color=(0.27, 0.29, 0.35), roughness=0.8)
+air_guard = [box(0.60, 0.06, 0.05) | rot(0, 0, k*90) | move(2.62, 2.18, H+0.69) for k in range(2)]
+  | add(cyl(0.08, 0.07, segs=8) | move(2.62, 2.18, H+0.69))
+  | mat("silver", color=(0.74, 0.76, 0.81), roughness=0.6)
+
+# ---------------------------------------------------------------- sign: a gloss pill on the roof edge with bubbles
+def stadium(i=0, r=0.33, h=0.75) = (r*sin(2*pi*(i+0.5)/20), h*clamp(cos(2*pi*(i+0.5)/20)*1000, -1, 1) + r*cos(2*pi*(i+0.5)/20))
+sign_pill = extrude2d([stadium(i, 0.34, 0.76) for i in range(20)], 0, 0.20) | rot(0, 90, 0) | move(L-0.14, 1.55, Zt+0.44)
+  | add([cyl(0.06, 0.24, segs=8, at=(L-0.04, 1.55+(2*k-1)*0.60, Zt+0.08)) for k in range(2)])
+  | mat("panel_gloss", color=(0.96, 0.97, 0.98), roughness=0.25)
+sign_face = extrude2d([stadium(i, 0.25, 0.76) for i in range(20)], 0.19, 0.25) | rot(0, 90, 0) | move(L-0.14, 1.55, Zt+0.44)
+  | mat("aqua_gloss", color=(0.22, 0.74, 0.90), roughness=0.2)
+sign_orbs = [sphere(0.19, segs=14, rings=10) | scale(0.55, 1, 1) | move(L+0.12, 0.84, Zt+0.44)]
+  | mat("lime_gloss", color=(0.62, 0.86, 0.24), roughness=0.2)
+sign_bubbles = [sphere(0.13, segs=12, rings=8) | scale(0.55, 1, 1) | move(L+0.12, 1.22, Zt+0.50), sphere(0.09, segs=10, rings=6) | scale(0.55, 1, 1) | move(L+0.12, 1.50, Zt+0.38), sphere(0.15, segs=12, rings=8) | scale(0.55, 1, 1) | move(L+0.12, 2.02, Zt+0.45), sphere(0.07, segs=10, rings=6) | scale(0.55, 1, 1) | move(L+0.12, 1.74, Zt+0.54)]
+  | mat("lid_clear", color=(0.74, 0.93, 0.98), roughness=0.15)
+
+# ---------------------------------------------------------------- goods outside: a lit vending machine, bollards, a pylon sign, a ball shrub
+vending = box(0.82, 0.56, 1.66, z0=0) | bevel(all, 0.07, segs=2) | move(3.10, -0.42, 0.06)
+  | mat("panel_gloss", color=(0.96, 0.97, 0.98), roughness=0.25)
+vending_face = box(0.60, 0.04, 0.98, at=(3.10, -0.705, 1.06))
+  | mat("vend_glow", color=(0.60, 0.86, 0.94), emissive=(0.70, 0.94, 1.0), emissive_strength=1.0, roughness=0.3)
+vending_cans = [box(0.10, 0.02, 0.15, at=(2.90+(k % 3)*0.20, -0.73, 0.76+floor(k/3)*0.26)) for k in range(9)]
+  | mat("lime_gloss", color=(0.62, 0.86, 0.24), roughness=0.2)
+vending_slot = box(0.50, 0.04, 0.18, at=(3.10, -0.705, 0.34)) | mat("grille_dark", color=(0.27, 0.29, 0.35), roughness=0.8)
+bollards = [cyl(0.11, 0.66, segs=10, at=(L+1.02, 0.22+k*2.56, 0), z0=0.06) for k in range(2)]
+  | mat("silver_gloss", color=(0.88, 0.90, 0.94), roughness=0.25)
+bollard_caps = [sphere(0.13, segs=10, rings=8, at=(L+1.02, 0.22+k*2.56, 0.74)) for k in range(2)]
+  | mat("lime_gloss", color=(0.62, 0.86, 0.24), roughness=0.2)
+pylon = cyl(0.09, 2.50, segs=8, at=(L+0.52, D+0.36, 0), z0=0.06)
+  | add(extrude2d([stadium(i, 0.30, 0.34) for i in range(20)], -0.10, 0.10) | rot(0, 90, 0) | move(L+0.52, D+0.36, 2.86))
+  | mat("silver_gloss", color=(0.88, 0.90, 0.94), roughness=0.25)
+pylon_face = extrude2d([stadium(i, 0.22, 0.34) for i in range(20)], 0.09, 0.14) | rot(0, 90, 0) | move(L+0.52, D+0.36, 2.86)
+  | mat("aqua_gloss", color=(0.22, 0.74, 0.90), roughness=0.2)
+pylon_orb = sphere(0.15, segs=12, rings=8) | scale(0.55, 1, 1) | move(L+0.66, D+0.36, 2.86)
+  | mat("lime_gloss", color=(0.62, 0.86, 0.24), roughness=0.2)
+tub = cone(0.27, 0.34, 0.46, segs=10) | bevel(all, 0.03, segs=1) | move(L+0.50, -0.62, 0.23+0.06)
+  | mat("panel_gloss", color=(0.96, 0.97, 0.98), roughness=0.25)
+shrub = sphere(0.37, segs=8, rings=6, at=(L+0.50, -0.62, 0.84))
+  | mat("leaf_fresh", color=(0.42, 0.68, 0.26), roughness=0.9)

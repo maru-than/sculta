@@ -1,0 +1,194 @@
+# Town Hall, level 1. Form, light and upgrade rules from art/reference/COC_BUILDING_DESIGN.md (stepcity-app); the look is
+# the game's 2000s world with a Y2K / Frutiger Aero touch, after the ElevenLabs concept sheet (2026-12-09): a white
+# civic block whose front corner opens into a rotunda: a silver colonnade under a white drum with a cyan light ring and
+# a teal civic plaque, an aqua glass dome with silver ribs; wide steps, two planters, a bubbling fountain on the plaza,
+# a flag in the one tangerine accent, lime bands on the wings.
+# Z up, metres. The camera sees the +x wall (right-facing, lit) and the -y wall (left-facing, shade); the entrance faces
+# the viewer along the diagonal (1, -1). Parts of the rotunda are drawn in a local frame (front = +x) and turned by -45.
+
+L = 3.6
+h = L/2
+P = 0.48
+H = 3.6
+rx = 1.0
+ry = -1.0
+R = 1.6
+Rc = 1.38
+Rg = 1.0
+Zd = 3.20
+Zt = 4.40
+Rd = 1.42
+sq = 0.775
+lc = 1.06
+ls = 6.8
+cd = sqrt(2)*rx+0.75
+wx = -1.42
+wd = 0.66
+ww = 0.50
+wz = 1.98
+wh = 1.90
+
+# ---------------------------------------------------------------- ground: a grass lot, a paved plaza on a joint bed, two raised lawns, the plinth
+lot_grass = box(ls, ls, 0.10, at=(lc, -lc, 0), z0=0) | bevel(all, 0.05, segs=2)
+  | mat("grass_lot", color=(0.47, 0.72, 0.28), roughness=0.95)
+paving_bed = box(8*sq, 8*sq, 0.10, at=(lc, -lc, 0), z0=0.02)
+  | mat("joint", color=(0.55, 0.57, 0.62), roughness=0.9)
+paving = [box(sq-0.05, sq-0.05, 0.14, z0=0) | bevel(all, 0.035, segs=1) | move(lc-4*sq+(n % 8 + 0.5)*sq, -lc-4*sq+(floor(n/8)+0.5)*sq, 0) for n in range(64)]
+  | mat("paver_cool", color=(0.83, 0.84, 0.88), roughness=0.9)
+lawn_curb = box(2.70, 1.80, 0.20, at=(-0.80, -3.40, 0), z0=0) | bevel(all, 0.04, segs=2)
+  | add(box(1.80, 2.70, 0.20, at=(3.40, 0.80, 0), z0=0) | bevel(all, 0.04, segs=2))
+  | mat("stone_light", color=(0.86, 0.86, 0.85), roughness=0.85)
+lawns = box(2.50, 1.60, 0.10, at=(-0.80, -3.40, 0), z0=0.16) | bevel(all, 0.04, segs=2)
+  | add(box(1.60, 2.50, 0.10, at=(3.40, 0.80, 0), z0=0.16) | bevel(all, 0.04, segs=2))
+  | mat("grass_lot", color=(0.47, 0.72, 0.28), roughness=0.95)
+plinth = box(L+0.30, L+0.30, P, at=(0, 0, 0), z0=0) | bevel(all, 0.06, segs=2)
+  | cut(box(6, 6, 10) | rot(0, 0, -45) | move((cd+3.15)/sqrt(2), -(cd+3.15)/sqrt(2), 0))
+  | mat("stone_grey", color=(0.76, 0.77, 0.81), roughness=0.9)
+porch = cyl(R+0.16, P, segs=28, at=(0, 0, 0), z0=0) | bevel(all, 0.05, segs=2) | move(rx, ry, 0)
+  | mat("stone_grey", color=(0.76, 0.77, 0.81), roughness=0.9)
+
+# ---------------------------------------------------------------- wings: a white block, its front corner cut away for the rotunda; tall windows
+core = box(L, L, H-P, at=(0, 0, 0), z0=P)
+  | cut(box(6, 6, 10) | rot(0, 0, -45) | move((cd+3)/sqrt(2), -(cd+3)/sqrt(2), 0))
+  | cut([box(ww, 0.3, wh, at=(wx+wd*k, -h, wz)) for k in range(2)])
+  | cut([box(0.3, ww, wh, at=(h, -wx-wd*k, wz)) for k in range(2)])
+  | mat("stone_white", color=(0.93, 0.92, 0.89), roughness=0.8)
+def bslab_s(t=0) = box(0.43, 0.10, 0.30) | bevel(all, 0.03, segs=1) | move(-h+0.2225+t*0.445, -h-0.01, P+0.16)
+def bslab_e(t=0) = box(0.10, 0.43, 0.30) | bevel(all, 0.03, segs=1) | move(h+0.01, h-0.2225-t*0.445, P+0.16)
+base_course = [bslab_s(t) for t in range(4)] | add([bslab_e(t) for t in range(4)])
+  | mat("stone_light", color=(0.86, 0.86, 0.85), roughness=0.85)
+corners = box(0.38, 0.38, H-P+0.02, at=(-h, -h, 0), z0=P) | bevel(all, 0.06, segs=2)
+  | add(box(0.38, 0.38, H-P+0.02, at=(h, h, 0), z0=P) | bevel(all, 0.06, segs=2))
+  | mat("panel_light", color=(0.96, 0.96, 0.95), roughness=0.8)
+pilasters = box(0.18, 0.10, H-P-0.75, at=(wx+wd/2, -h-0.02, 0), z0=P+0.30) | bevel(all, 0.03, segs=1)
+  | add(box(0.10, 0.18, H-P-0.75, at=(h+0.02, -wx-wd/2, 0), z0=P+0.30) | bevel(all, 0.03, segs=1))
+  | mat("stone_light", color=(0.86, 0.86, 0.85), roughness=0.85)
+band_lime = box(1.80, 0.10, 0.20, at=(-h+0.90, -h-0.03, H-0.30)) | bevel(all, 0.03, segs=1)
+  | add(box(0.10, 1.80, 0.20, at=(h+0.03, h-0.90, H-0.30)) | bevel(all, 0.03, segs=1))
+  | mat("lime_lit", color=(0.70, 0.92, 0.30), emissive=(0.62, 0.88, 0.22), emissive_strength=0.35, roughness=0.25)
+
+# windows: aqua glass set back, a fat silver frame, one mullion, one transom, a white sill
+win_glass = [box(ww, 0.04, wh, at=(wx+wd*k, -h+0.10, wz)) for k in range(2)]
+  | add([box(0.04, ww, wh, at=(h-0.10, -wx-wd*k, wz)) for k in range(2)])
+  | mat("glass_window", color=(0.32, 0.70, 0.80), emissive=(0.40, 0.80, 0.92), emissive_strength=0.25, roughness=0.2)
+def wfs(x=0) = box(ww+0.14, 0.12, wh+0.14, at=(x, -h+0.02, wz)) | cut(box(ww, 0.3, wh, at=(x, -h, wz)))
+  | add(box(0.05, 0.07, wh, at=(x, -h+0.06, wz))) | add(box(ww, 0.07, 0.05, at=(x, -h+0.06, wz+0.38)))
+def wfe(y=0) = box(0.12, ww+0.14, wh+0.14, at=(h-0.02, y, wz)) | cut(box(0.3, ww, wh, at=(h, y, wz)))
+  | add(box(0.07, 0.05, wh, at=(h-0.06, y, wz))) | add(box(0.07, ww, 0.05, at=(h-0.06, y, wz+0.38)))
+win_frames = [wfs(wx+wd*k) for k in range(2)] | add([wfe(-wx-wd*k) for k in range(2)])
+  | mat("silver_gloss", color=(0.88, 0.90, 0.94), roughness=0.25)
+win_sills = [box(ww+0.22, 0.18, 0.07, at=(wx+wd*k, -h-0.04, wz-wh/2-0.07)) | bevel(all, 0.02, segs=1) for k in range(2)]
+  | add([box(0.18, ww+0.22, 0.07, at=(h+0.04, -wx-wd*k, wz-wh/2-0.07)) | bevel(all, 0.02, segs=1) for k in range(2)])
+  | mat("panel_light", color=(0.96, 0.96, 0.95), roughness=0.8)
+
+# top: a thick parapet rim, a pale roof, one air unit behind the dome
+roof_rim = box(L+0.12, L+0.12, 0.30, at=(0, 0, 0), z0=H-0.02) | bevel(all, 0.06, segs=2)
+  | cut(box(L-0.40, L-0.40, 1, at=(0, 0, H+0.60)))
+  | cut(box(6, 6, 10) | rot(0, 0, -45) | move((cd+3)/sqrt(2), -(cd+3)/sqrt(2), 0))
+  | mat("panel_light", color=(0.96, 0.96, 0.95), roughness=0.8)
+roof_field = box(L-0.38, L-0.38, 0.10, at=(0, 0, 0), z0=H+0.04)
+  | cut(box(6, 6, 10) | rot(0, 0, -45) | move((cd+3)/sqrt(2), -(cd+3)/sqrt(2), 0))
+  | mat("roof_pale", color=(0.78, 0.80, 0.84), roughness=0.9)
+air_unit = box(0.85, 0.70, 0.46, z0=0) | bevel(all, 0.06, segs=2) | move(-1.25, 1.15, H+0.14)
+  | mat("silver", color=(0.74, 0.76, 0.81), roughness=0.6)
+air_fan = cyl(0.24, 0.05, segs=10) | move(-1.25, 1.15, H+0.615)
+  | mat("grille_dark", color=(0.27, 0.29, 0.35), roughness=0.8)
+
+# ---------------------------------------------------------------- rotunda: glass entrance, silver colonnade, white drum, cyan ring, plaque, glass dome
+entrance_glass = cyl(Rg, Zd-P, segs=24, at=(0, 0, 0), z0=P) | move(rx, ry, 0)
+  | mat("glass_lit_aqua", color=(0.50, 0.80, 0.88), emissive=(0.66, 0.92, 1.0), emissive_strength=0.55, roughness=0.25)
+def mull(a=0) = box(0.07, 0.07, Zd-P, at=(Rg+0.01, 0, 0), z0=P) | rot(0, 0, a-45) | move(rx, ry, 0)
+entrance_frame = [mull(-60+24*k) for k in range(6)]
+  | add(tube([(rx+(Rg+0.03)*cos((k*15-135)*pi/180), ry+(Rg+0.03)*sin((k*15-135)*pi/180), 2.36) for k in range(13)], r=0.04))
+  | add(box(0.10, 0.92, 0.08, at=(Rg+0.04, 0, 2.36)) | rot(0, 0, -45) | move(rx, ry, 0))
+  | add(box(0.10, 0.05, 1.84, at=(Rg+0.06, 0, P+0.92)) | rot(0, 0, -45) | move(rx, ry, 0))
+  | add([box(0.06, 0.05, 0.36, at=(Rg+0.12, 0.10*(2*k-1), 1.40)) | rot(0, 0, -45) | move(rx, ry, 0) for k in range(2)])
+  | mat("silver_gloss", color=(0.88, 0.90, 0.94), roughness=0.25)
+def column(a=0) = cyl(0.16, Zd-P-0.24, segs=14, at=(0, 0, 0), z0=P+0.12)
+  | add(cyl(0.23, 0.12, segs=14, at=(0, 0, 0), z0=P)) | add(cyl(0.23, 0.12, segs=14, at=(0, 0, 0), z0=Zd-0.12))
+  | move(Rc, 0, 0) | rot(0, 0, a-45) | move(rx, ry, 0)
+colonnade = [column(-58), column(-20), column(20), column(58), column(-96), column(96)]
+  | mat("silver_gloss", color=(0.88, 0.90, 0.94), roughness=0.25)
+drum_core = cyl(R-0.14, Zt-Zd, segs=28, at=(0, 0, 0), z0=Zd) | move(rx, ry, 0)
+  | mat("joint", color=(0.55, 0.57, 0.62), roughness=0.9)
+def dpanel(n=0, row=0) = box(0.18, 2*R*sin(pi/16)-0.05, 0.46) | bevel(all, 0.03, segs=1)
+  | move(R-0.09, 0, Zd+0.16+0.25+row*0.50) | rot(0, 0, n*22.5+row*11.25) | move(rx, ry, 0)
+drum_panels = [dpanel(n % 16, floor(n/16)) for n in range(32)]
+  | mat("stone_white", color=(0.93, 0.92, 0.89), roughness=0.8)
+architrave = cyl(R+0.07, 0.17, segs=28, at=(0, 0, 0), z0=Zd-0.02) | bevel(all, 0.04, segs=2) | move(rx, ry, 0)
+  | add(cyl(R+0.10, 0.16, segs=28, at=(0, 0, 0), z0=Zt-0.02) | bevel(all, 0.05, segs=2) | move(rx, ry, 0))
+  | mat("panel_light", color=(0.96, 0.96, 0.95), roughness=0.8)
+led_ring = cyl(R+0.025, 0.08, segs=28, at=(0, 0, 0), z0=Zt-0.13) | move(rx, ry, 0)
+  | mat("led_cyan", color=(0.50, 0.92, 1.0), emissive=(0.45, 0.92, 1.0), emissive_strength=1.3, roughness=0.3)
+
+# the civic plaque: a teal gloss pill on the drum front with a white columned-building icon
+def stadium(i=0, r=0.33, hh=0.75) = (r*sin(2*pi*(i+0.5)/20), hh*clamp(cos(2*pi*(i+0.5)/20)*1000, -1, 1) + r*cos(2*pi*(i+0.5)/20))
+plaque_rim = extrude2d([stadium(i, 0.34, 0.42) for i in range(20)], 0, 0.12) | rot(0, 90, 0) | move(R-0.04, 0, (Zd+Zt)/2) | rot(0, 0, -45) | move(rx, ry, 0)
+  | mat("panel_light", color=(0.96, 0.96, 0.95), roughness=0.8)
+plaque = extrude2d([stadium(i, 0.28, 0.42) for i in range(20)], 0, 0.15) | rot(0, 90, 0) | move(R-0.04, 0, (Zd+Zt)/2) | rot(0, 0, -45) | move(rx, ry, 0)
+  | mat("teal_gloss", color=(0.12, 0.58, 0.66), roughness=0.2)
+icon = extrude2d([(-0.27, 0.15), (0.27, 0.15), (0, 0.28)], R+0.10, R+0.15) | rot(90, 0, 0) | rot(0, 0, 90)
+  | add(box(0.05, 0.54, 0.045, at=(R+0.125, 0, 0.12)))
+  | add(box(0.05, 0.58, 0.05, at=(R+0.125, 0, -0.20)))
+  | add([box(0.05, 0.06, 0.24, at=(R+0.125, -0.195+0.13*k, -0.04)) for k in range(4)])
+  | move(0, 0, (Zd+Zt)/2-0.02)
+  | rot(0, 0, -45) | move(rx, ry, 0)
+  | mat("icon_white", color=(0.98, 0.98, 0.98), roughness=0.4)
+
+# the dome: aqua glass, eight silver ribs, one ring, a finial
+dome = sphere(Rd, segs=28, rings=14) | scale(1, 1, 0.90) | intersect(box(4, 4, 2, at=(0, 0, 1))) | move(rx, ry, Zt+0.12)
+  | mat("dome_glass", color=(0.20, 0.64, 0.80), emissive=(0.24, 0.70, 0.86), emissive_strength=0.18, roughness=0.08)
+def rib(a=0) = tube([(rx+(Rd+0.02)*cos(k*15*pi/180)*cos((a*45+22.5)*pi/180), ry+(Rd+0.02)*cos(k*15*pi/180)*sin((a*45+22.5)*pi/180), Zt+0.12+0.90*(Rd+0.02)*sin(k*15*pi/180)) for k in range(6)], r=0.045)
+dome_ribs = [rib(a) for a in range(8)]
+  | add(tube([(rx+(Rd+0.02)*cos(40*pi/180)*cos(k*15*pi/180), ry+(Rd+0.02)*cos(40*pi/180)*sin(k*15*pi/180), Zt+0.12+0.90*(Rd+0.02)*sin(40*pi/180)) for k in range(25)], r=0.04))
+  | add(tube([(rx+(Rd+0.02)*cos(68*pi/180)*cos(k*15*pi/180), ry+(Rd+0.02)*cos(68*pi/180)*sin(k*15*pi/180), Zt+0.12+0.90*(Rd+0.02)*sin(68*pi/180)) for k in range(25)], r=0.035))
+  | add(cyl(Rd+0.05, 0.12, segs=28, at=(rx, ry, 0), z0=Zt+0.08))
+  | add(cyl(0.22, 0.12, segs=14, at=(rx, ry, 0), z0=Zt+0.12+0.90*Rd-0.04))
+  | add(cyl(0.06, 0.28, segs=8, at=(rx, ry, 0), z0=Zt+0.12+0.90*Rd+0.06))
+  | add(sphere(0.12, segs=12, rings=8, at=(rx, ry, Zt+0.12+0.90*Rd+0.40)))
+  | mat("silver_gloss", color=(0.88, 0.90, 0.94), roughness=0.25)
+
+# ---------------------------------------------------------------- front: three wide steps, two planters with ball shrubs, flowers
+def step(k=0) = box(0.28*(4-k)+0.25, 2.50-0.14*k, P*(k+1)/4, z0=0) | bevel(all, 0.035, segs=1)
+  | move(R+0.16-0.25+(0.28*(4-k)+0.25)/2, 0, 0) | rot(0, 0, -45) | move(rx, ry, 0)
+steps = [step(k) for k in range(4)]
+  | mat("stone_light", color=(0.86, 0.86, 0.85), roughness=0.85)
+def planter(s=1) = box(0.66, 0.66, 0.52, z0=0) | bevel(all, 0.06, segs=2) | move(R+0.70, s*1.72, 0.10) | rot(0, 0, -45) | move(rx, ry, 0)
+planters = [planter(1), planter(-1)]
+  | mat("panel_light", color=(0.96, 0.96, 0.95), roughness=0.8)
+def shrub(s=1) = sphere(0.38, segs=10, rings=7, at=(R+0.70, s*1.72, 0.98)) | rot(0, 0, -45) | move(rx, ry, 0)
+shrubs = [shrub(1), shrub(-1), sphere(0.44, segs=10, rings=7, at=(-1.45, -3.45, 0.52)), sphere(0.30, segs=10, rings=7, at=(-0.55, -3.80, 0.40)), sphere(0.32, segs=10, rings=7, at=(-1.75, -2.75, 0.42)), sphere(0.44, segs=10, rings=7, at=(3.45, 1.45, 0.52)), sphere(0.30, segs=10, rings=7, at=(3.80, 0.55, 0.40)), sphere(0.32, segs=10, rings=7, at=(2.75, 1.75, 0.42))]
+  | mat("leaf_fresh", color=(0.42, 0.68, 0.26), roughness=0.9)
+def bloom(x=0, y=0, z=0.30) = sphere(0.08, segs=8, rings=5, at=(x, y, z))
+flowers_pink = [bloom(-0.95, -3.05), bloom(-1.95, -3.75), bloom(-0.20, -3.30), bloom(3.05, 0.95), bloom(3.75, 1.95), bloom(3.30, 0.20)]
+  | mat("flower_pink", color=(0.98, 0.56, 0.72), roughness=0.7)
+flowers_white = [bloom(-0.95, -3.85), bloom(-2.00, -3.10), bloom(-0.45, -2.85), bloom(3.85, 0.95), bloom(3.10, 2.00), bloom(2.85, 0.45)]
+  | mat("flower_white", color=(0.98, 0.98, 0.94), roughness=0.7)
+
+# ---------------------------------------------------------------- plaza: the bubbling fountain and two globe lamps (local frame: front = +x)
+Fx = 3.80
+basin = cyl(0.74, 0.32, segs=28, at=(0, 0, 0), z0=0.08) | bevel(all, 0.04, segs=2) | cut(cyl(0.60, 1, segs=24, at=(0, 0, 0), z0=0.26))
+  | add(cyl(0.11, 0.62, segs=10, at=(0, 0, 0), z0=0.30)) | add(cone(0.10, 0.30, 0.12, segs=14) | move(0, 0, 0.92))
+  | move(Fx, 0, 0) | rot(0, 0, -45) | move(rx, ry, 0)
+  | mat("silver_gloss", color=(0.88, 0.90, 0.94), roughness=0.25)
+water = cyl(0.61, 0.06, segs=28, at=(0, 0, 0), z0=0.30) | move(Fx, 0, 0) | rot(0, 0, -45) | move(rx, ry, 0)
+  | mat("water", color=(0.40, 0.84, 0.95), emissive=(0.35, 0.80, 0.95), emissive_strength=0.35, roughness=0.1)
+water_dome = sphere(0.44, segs=18, rings=10) | scale(1, 1, 0.85) | intersect(box(2, 2, 1, at=(0, 0, 0.5))) | move(Fx, 0, 0.96)
+  | add(sphere(0.09, segs=10, rings=6, at=(Fx, 0, 1.40)))
+  | add(sphere(0.07, segs=8, rings=6, at=(Fx+0.26, 0.30, 1.42))) | add(sphere(0.05, segs=8, rings=6, at=(Fx-0.10, -0.34, 1.52))) | add(sphere(0.06, segs=8, rings=6, at=(Fx+0.05, 0.18, 1.62)))
+  | rot(0, 0, -45) | move(rx, ry, 0)
+  | mat("water_clear", color=(0.78, 0.95, 1.0), emissive=(0.60, 0.90, 1.0), emissive_strength=0.30, roughness=0.1)
+def lamp(s=1) = cyl(0.08, 0.62, segs=10, at=(0, 0, 0), z0=0.08) | add(cyl(0.13, 0.10, segs=10, at=(0, 0, 0), z0=0.08)) | move(Fx, s*1.05, 0) | rot(0, 0, -45) | move(rx, ry, 0)
+lamps = [lamp(1), lamp(-1)]
+  | mat("silver_gloss", color=(0.88, 0.90, 0.94), roughness=0.25)
+lamp_globes = [sphere(0.14, segs=12, rings=8, at=(Fx, 1.05, 0.82)) | rot(0, 0, -45) | move(rx, ry, 0), sphere(0.14, segs=12, rings=8, at=(Fx, -1.05, 0.82)) | rot(0, 0, -45) | move(rx, ry, 0)]
+  | mat("globe_glow", color=(0.98, 0.98, 0.96), emissive=(1.0, 0.98, 0.92), emissive_strength=0.6, roughness=0.3)
+
+# ---------------------------------------------------------------- the flag: the one tangerine accent, beside the right wing
+flag_pole = cyl(0.17, 0.16, segs=12, at=(3.20, 1.12, 0), z0=0.08) | bevel(all, 0.03, segs=1)
+  | add(cyl(0.055, 5.00, segs=8, at=(3.20, 1.12, 0), z0=0.20))
+  | add(sphere(0.11, segs=10, rings=6, at=(3.20, 1.12, 5.25)))
+  | mat("silver_gloss", color=(0.88, 0.90, 0.94), roughness=0.25)
+flag = extrude2d([(0.05, 0.52), (0.30, 0.59), (0.55, 0.55), (0.80, 0.47), (1.05, 0.50), (1.18, 0.54), (1.10, 0.04), (0.90, -0.01), (0.65, 0.02), (0.40, 0.08), (0.15, 0.04), (0.05, 0.02)], -0.02, 0.02)
+  | rot(90, 0, 0) | rot(0, 0, 45) | move(3.20, 1.12, 4.53)
+  | mat("tangerine", color=(1.0, 0.56, 0.20), emissive=(1.0, 0.45, 0.12), emissive_strength=0.35, roughness=0.5)

@@ -1,0 +1,2 @@
+# calibration: one plain stone block, to set the light so that top : right wall : left wall is about 1 : 0.6 : 0.4
+cube = box(2, 2, 2, z0=0) | bevel(all, 0.08, segs=2) | mat("stone", color=(0.78, 0.72, 0.70), roughness=0.9)

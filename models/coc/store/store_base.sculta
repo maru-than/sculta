@@ -1,0 +1,118 @@
+# Convenience store, level 1. Form, light and upgrade rules from art/reference/COC_BUILDING_DESIGN.md (stepcity-app);
+# the look is the game's own 2000s world with a Y2K / Frutiger Aero touch: white panels, aqua, lime, silver, gloss,
+# rounded forms. Production-building grammar (section 13.4): a small box, one large shopfront on the lit wall, a
+# canopy as the belt, the identity colour on the roof, one giant roof object that names the goods (a slush cup).
+# Level 1 is the plain shop: asphalt lot, square corner posts, a fabric awning, a box sign, slightly crooked.
+# Z up, metres. The camera sees the +x wall (right-facing, lit: the shopfront) and the -y wall (left-facing, shade).
+
+L = 3.6
+D = 3.0
+P = 0.16
+H = 2.5
+rim = 0.26
+Zt = H+rim
+c = 0.30
+pw = (L-2*c)/4
+ph = (H-P)/3
+gy0 = 0.45
+gy1 = 2.55
+gz0 = 0.38
+gz1 = 1.70
+cx = 1.00
+cy = 1.95
+
+# ---------------------------------------------------------------- ground: a ragged asphalt lot with two parking lines
+def disc(r=1.0, x=0, y=0, a=0, n=9) = cyl(r, 0.07, segs=n) | rot(0, 0, a) | move(x, y, 0.035)
+ground_asphalt = [disc(1.45, 0.85, 0.75, 10, 9), disc(1.60, 2.75, 0.45, 25, 8), disc(1.50, 3.10, 2.10, 5, 9), disc(1.35, 0.90, 2.30, 40, 8), disc(1.70, 1.80, 1.50, 0, 10), disc(0.80, 1.30, -0.65, 15, 7), disc(0.85, 4.25, 1.30, 30, 7), disc(0.60, 4.20, 2.75, 50, 7)]
+  | mat("asphalt", color=(0.47, 0.48, 0.54), roughness=0.95)
+parking_lines = [box(0.75, 0.10, 0.02, at=(L+0.72, 0.22+k*2.56, 0.075)) | rot(0, 0, 0) for k in range(2)]
+  | mat("line_white", color=(0.90, 0.90, 0.86), roughness=0.9)
+plinth = box(L+0.36, D+0.36, P, at=(L/2, D/2, 0), z0=0) | bevel(all, 0.05, segs=2)
+  | mat("concrete", color=(0.70, 0.71, 0.75), roughness=0.9)
+
+# ---------------------------------------------------------------- body: fat wall panels on a joint core, a post at every corner the camera sees
+core = box(L-0.06, D-0.06, H-P, at=(L/2, D/2, 0), z0=P)
+  | cut(box(0.5, gy1-gy0, gz1-gz0, at=(L, (gy0+gy1)/2, (gz0+gz1)/2)))
+  | mat("joint", color=(0.42, 0.44, 0.50), roughness=0.9)
+def spanel(i=0, j=0) = box(pw-0.045, 0.10+0.02*rand(i+4*j, 1), ph-0.045) | bevel(all, 0.03, segs=1)
+  | rot(0, 1.2*rand(i+4*j, 2)-0.6, 0) | move(c+(i+0.5)*pw, 0, P+(j+0.5)*ph)
+panels_south = [spanel(n % 4, floor(n/4)) for n in range(12)]
+  | mat("panel", color=(0.90, 0.89, 0.85), roughness=0.85)
+def epanel(y0=0, y1=1, j=0) = box(0.10, y1-y0-0.045, ph-0.045) | bevel(all, 0.03, segs=1) | move(L, (y0+y1)/2, P+(j+0.5)*ph)
+panels_east = [epanel(c, c+0.8, 2), epanel(c+0.8, c+1.6, 2), epanel(c+1.6, D-c, 2)]
+  | add([box(0.10, gy0-c-0.03, gz1-P-0.03, at=(L, (c+gy0)/2, (P+gz1)/2+0.02)) | bevel(all, 0.03, segs=1), box(0.10, gy0-c-0.03, gz1-P-0.03, at=(L, D-(c+gy0)/2, (P+gz1)/2+0.02)) | bevel(all, 0.03, segs=1)])
+  | mat("panel", color=(0.90, 0.89, 0.85), roughness=0.85)
+def cpost(x=0, y=0) = box(0.40, 0.40, H-P+0.02, at=(x, y, 0), z0=P) | bevel(all, 0.06, segs=2)
+corners = [cpost(0.12, 0.12) | rot(0, 0, 0), cpost(L-0.12, 0.12), cpost(L-0.12, D-0.12)]
+  | mat("panel_light", color=(0.95, 0.95, 0.93), roughness=0.85)
+
+# ---------------------------------------------------------------- shopfront: one big dark aqua pane with sheens, a fat silver frame, a sliding door in the middle
+shop_glass = box(0.04, gy1-gy0, gz1-gz0, at=(L-0.12, (gy0+gy1)/2, (gz0+gz1)/2))
+  | mat("glass_aqua", color=(0.10, 0.34, 0.46), roughness=0.2)
+def sheen(y=0, w=0.16) = extrude2d([(y, gz0+0.30), (y+w, gz0+0.30), (y+w+0.42, gz1-0.10), (y+0.42, gz1-0.10)], 0, 0.012) | rot(90, 0, 0) | rot(0, 0, 90) | move(L-0.095, 0, 0)
+shop_sheen = [sheen(0.55, 0.14), sheen(1.18, 0.20), sheen(2.02, 0.10)]
+  | mat("glass_sheen", color=(0.50, 0.80, 0.90), roughness=0.2)
+def fbar(sy=1.0, sz=0.12, y=0, z=0) = box(0.20, sy, sz, at=(L-0.02, y, z)) | bevel(all, 0.03, segs=1)
+shop_frame = [fbar(gy1-gy0+0.24, 0.14, (gy0+gy1)/2, gz1+0.05), fbar(gy1-gy0+0.24, 0.26, (gy0+gy1)/2, gz0-0.11), fbar(0.14, gz1-gz0+0.1, gy0-0.05, (gz0+gz1)/2), fbar(0.14, gz1-gz0+0.1, gy1+0.05, (gz0+gz1)/2), fbar(0.11, gz1-gz0, 1.05, (gz0+gz1)/2), fbar(0.11, gz1-gz0, 1.95, (gz0+gz1)/2), fbar(0.07, gz1-gz0, 1.50, (gz0+gz1)/2)]
+  | add([box(0.06, 0.34, 0.07, at=(L+0.08, 1.50+(2*k-1)*0.23, 1.02)) | bevel(all, 0.02, segs=1) for k in range(2)])
+  | mat("silver", color=(0.74, 0.76, 0.81), roughness=0.6)
+
+# ---------------------------------------------------------------- belt: a fabric awning in the shop colour, sagging a little
+awning = box(0.58, gy1-gy0+0.36, 0.10) | bevel(all, 0.035, segs=1) | rot(1.5, 20, 0) | move(L+0.24, (gy0+gy1)/2, 2.00)
+  | mat("aqua_cloth", color=(0.32, 0.72, 0.86), roughness=0.85)
+awning_edge = box(0.09, gy1-gy0+0.40, 0.20) | bevel(all, 0.03, segs=1) | rot(1.5, 0, 0) | move(L+0.52, (gy0+gy1)/2, 1.86)
+  | mat("panel_light", color=(0.95, 0.95, 0.93), roughness=0.85)
+
+# ---------------------------------------------------------------- top: a thick parapet rim around a roof in the shop colour, one air unit
+roof_rim = box(L+0.10, D+0.10, rim+0.02, at=(L/2, D/2, 0), z0=H-0.02) | bevel(all, 0.06, segs=2)
+  | cut(box(L-0.40, D-0.40, 1, at=(L/2, D/2, H+0.60)))
+  | mat("panel_light", color=(0.95, 0.95, 0.93), roughness=0.85)
+roof_field = box(L-0.38, D-0.38, 0.10, at=(L/2, D/2, 0), z0=H+0.04)
+  | mat("roof_aqua_matt", color=(0.47, 0.69, 0.77), roughness=0.9)
+air_unit = box(0.95, 0.75, 0.50, z0=0) | bevel(all, 0.06, segs=2) | rot(0, 0, 7) | move(2.62, 2.18, H+0.14)
+  | add([box(0.12, 0.12, 0.10, at=(2.62+(2*(k % 2)-1)*0.34, 2.18+(2*floor(k/2)-1)*0.25, H+0.11)) for k in range(4)])
+  | mat("silver", color=(0.74, 0.76, 0.81), roughness=0.6)
+air_fan = cyl(0.27, 0.05, segs=10) | rot(0, 0, 7) | move(2.62, 2.18, H+0.655)
+  | mat("grille_dark", color=(0.27, 0.29, 0.35), roughness=0.8)
+air_guard = [box(0.60, 0.06, 0.05) | rot(0, 0, 7+k*90) | move(2.62, 2.18, H+0.69) for k in range(2)]
+  | add(cyl(0.08, 0.07, segs=8) | move(2.62, 2.18, H+0.69))
+  | mat("silver", color=(0.74, 0.76, 0.81), roughness=0.6)
+
+# ---------------------------------------------------------------- signature: the giant slush cup. It leans back, away from the viewer: from this
+# high camera an upright or forward-leaning cup shows only its lid; leaning back shows the tapered side.
+cz = H+0.12
+cup = cone(0.34, 0.52, 1.95, segs=12) | move(0, 0, 0.975) | rot(-13, 2, 0) | move(cx, cy, cz)
+  | mat("aqua_gloss", color=(0.22, 0.74, 0.90), roughness=0.2)
+cup_band = cone(0.425, 0.475, 0.56, segs=12) | move(0, 0, 0.98) | rot(-13, 2, 0) | move(cx, cy, cz)
+  | mat("cup_white", color=(0.96, 0.96, 0.95), roughness=0.5)
+cup_dot = sphere(0.17, segs=12, rings=8) | scale(1, 1, 1) | move(0.33, -0.33, 0.98) | rot(-13, 2, 0) | move(cx, cy, cz)
+  | mat("lime_gloss", color=(0.62, 0.86, 0.24), roughness=0.2)
+cup_lid = sphere(0.52, segs=12, rings=8) | scale(1, 1, 0.34) | intersect(box(2, 2, 1, at=(0, 0, 0.5))) | move(0, 0, 1.97)
+  | add(cyl(0.56, 0.10, segs=12) | move(0, 0, 1.97)) | rot(-13, 2, 0) | move(cx, cy, cz)
+  | mat("lid_clear", color=(0.80, 0.95, 0.99), roughness=0.15)
+cup_straw = tube([(0.12, -0.12, 2.00), (0.12, -0.12, 2.90), (0.62, -0.20, 3.16)], r=0.09) | rot(-13, 2, 0) | move(cx, cy, cz)
+  | mat("lime_gloss", color=(0.62, 0.86, 0.24), roughness=0.2)
+
+# ---------------------------------------------------------------- sign: a plain box sign on the roof edge
+sign = box(0.16, 1.90, 0.52) | bevel(all, 0.05, segs=2) | rot(2, 0, 0) | move(L-0.02, 1.55, Zt+0.34)
+  | add([box(0.10, 0.10, 0.20, at=(L-0.02, 1.55+(2*k-1)*0.70, Zt+0.06)) for k in range(2)])
+  | mat("panel_light", color=(0.95, 0.95, 0.93), roughness=0.85)
+sign_face = box(0.05, 1.66, 0.30) | bevel(all, 0.02, segs=1) | rot(2, 0, 0) | move(L+0.06, 1.55, Zt+0.34)
+  | mat("aqua_gloss", color=(0.22, 0.74, 0.90), roughness=0.2)
+sign_orb = sphere(0.15, segs=12, rings=8) | scale(0.6, 1, 1) | move(L+0.08, 0.95, Zt+0.335)
+  | mat("lime_gloss", color=(0.62, 0.86, 0.24), roughness=0.2)
+
+# ---------------------------------------------------------------- props: a payphone at the front right, an ice chest and a newspaper box at the front left
+phone_pole = cyl(0.07, 1.25, segs=8) | rot(0, 3, 0) | move(L+0.62, D-0.22, 0.625+0.06)
+  | add(box(0.46, 0.38, 0.56) | bevel(all, 0.07, segs=2) | cut(box(0.5, 0.26, 0.40, at=(0.12, 0, -0.03))) | rot(0, 3, 0) | move(L+0.66, D-0.22, 1.50))
+  | mat("silver", color=(0.74, 0.76, 0.81), roughness=0.6)
+phone = box(0.10, 0.22, 0.34, at=(L+0.60, D-0.22, 1.46)) | bevel(all, 0.03, segs=1)
+  | mat("phone_blue", color=(0.20, 0.36, 0.66), roughness=0.5)
+ice_chest = box(1.10, 0.52, 0.72, z0=0) | bevel(all, 0.06, segs=2) | move(1.25, -0.40, 0.06)
+  | mat("cup_white", color=(0.96, 0.96, 0.95), roughness=0.5)
+ice_lid = box(1.00, 0.44, 0.10) | bevel(all, 0.03, segs=1) | rot(14, 0, 0) | move(1.25, -0.44, 0.80)
+  | mat("aqua_gloss", color=(0.22, 0.74, 0.90), roughness=0.2)
+news_box = box(0.44, 0.40, 0.78, z0=0) | bevel(all, 0.06, segs=2) | rot(0, 0, 8) | move(2.45, -0.46, 0.06)
+  | mat("tangerine", color=(0.98, 0.58, 0.20), roughness=0.5)
+news_window = box(0.30, 0.04, 0.26, at=(0, -0.21, 0.52)) | rot(0, 0, 8) | move(2.45, -0.46, 0.06)
+  | mat("glass_aqua", color=(0.10, 0.34, 0.46), roughness=0.2)

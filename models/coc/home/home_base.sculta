@@ -1,0 +1,153 @@
+# Home, level 1, built to art/reference/COC_BUILDING_DESIGN.md (stepcity-app): the house grammar of section 13.8
+# with modern / mid-century nouns (section 17). A low ranch house: white painted brick on a stone footing, a thick
+# clay-slab gable roof with peach ridge and corner caps, a slab chimney (the signature), a picture window, a teal door.
+# Level 1 is plain and slightly crooked: a dirt patch for ground, a sagging ridge, a leaning chimney, a plank patch.
+# Z up, metres. The camera sees the +x wall (right-facing, lit: the entrance) and the -y wall (left-facing, shade).
+
+L = 3.0
+D = 2.7
+F = 0.55
+Wt = 2.6
+R = 0.9
+oe = 0.28
+o = 0.26
+ts = 0.22
+s = R/(D/2)
+th = atan(s)*180/pi
+ze = Wt - s*oe
+nx = 5
+nr = 3
+tw = (L+2*o)/nx
+Ls = (D/2+oe)/cos(atan(s))
+tl = Ls/nr
+bl = 0.6
+ch = (Wt-F)/7
+yd = D/2
+dW = 0.9
+dH = 1.55
+wx = 1.6
+wz = 1.22
+wW = 1.5
+wH = 0.76
+
+# ---------------------------------------------------------------- ground: a ragged patch of packed earth (level 1 sits on bare ground)
+def disc(r=1.0, x=0, y=0, a=0, n=9) = cyl(r, 0.07, segs=n) | rot(0, 0, a) | move(x, y, 0.035)
+ground_dirt = [disc(1.25, 0.80, 0.70, 10, 9), disc(1.35, 2.30, 0.50, 25, 8), disc(1.25, 2.70, 1.90, 5, 9), disc(1.20, 0.80, 2.00, 40, 8), disc(1.50, 1.50, 1.30, 0, 10), disc(0.72, 0.75, -0.60, 15, 7), disc(0.78, 3.72, 1.38, 30, 7), disc(0.50, 3.70, 2.50, 50, 7)]
+  | mat("earth", color=(0.52, 0.32, 0.15), roughness=0.95)
+
+# ---------------------------------------------------------------- footing: fat uneven stone blocks, bigger blocks at the corners
+footing_core = box(L+0.04, D+0.04, F-0.05, at=(L/2, D/2, (F-0.05)/2)) | mat("joint_dark", color=(0.10, 0.09, 0.10), roughness=0.95)
+def fblock(i=0, n=4, ln=2.0, q=0) = box(ln/n-0.04, 0.42, F+0.07*rand(i*5+q, 1), z0=0) | bevel(all, 0.06, segs=2)
+  | rot(0, 3*rand(i*5+q, 2)-1.5, 4*rand(i*5+q, 3)-2) | move(-ln/2+(i+0.5)*ln/n, 0, 0)
+footing = [fblock(i, 4, L-0.62, 0) | move(L/2, 0.06, 0) for i in range(4)]
+  | add([fblock(i, 4, D-0.62, 2) | rot(0, 0, 90) | move(L-0.06, D/2, 0) for i in range(4)])
+  | mat("stone", color=(0.50, 0.52, 0.63), roughness=0.9)
+def fcorner(x=0, y=0, q=0) = box(0.56, 0.56, F+0.08, z0=0) | bevel(all, 0.08, segs=2) | rot(0, 0, 6*rand(q, 4)-3) | move(x, y, 0)
+footing_corners = [fcorner(0.06, 0.06, 1), fcorner(L-0.06, 0.06, 2), fcorner(L-0.06, D-0.06, 3), fcorner(0.06, D-0.06, 4)]
+  | mat("stone_light", color=(0.77, 0.77, 0.87), roughness=0.9)
+
+# ---------------------------------------------------------------- body: white painted brick, every brick a fat bevelled block on a darker joint core
+walls_core = box(L-0.04, D-0.04, Wt-F+0.07, at=(L/2, D/2, (F-0.05+Wt+0.02)/2))
+  | add(extrude2d([(-Wt, 0.02), (-Wt, D-0.02), (-(Wt+R-0.02), D/2)], 0.02, L-0.02) | rot(0, 90, 0))
+  | cut(box(wW, 0.5, wH, at=(wx, 0, wz)))
+  | cut(box(0.5, dW, dH+0.1, at=(L, yd, F+dH/2)))
+  | mat("paint_joint", color=(0.52, 0.45, 0.40), roughness=0.9)
+def sbrick(n=0) = box(bl-0.04, 0.12+0.03*rand(n, 5), ch-0.035) | bevel(all, 0.03, segs=1)
+  | move((n % 6 + 0.5)*bl - (floor(n/6) % 2)*bl/2, 0, F + (floor(n/6)+0.5)*ch)
+bricks_south = [sbrick(n) for n in range(42)]
+  | intersect(box(L-0.34, 1, 4, at=(L/2, 0, 2)))
+  | cut(box(wW+0.20, 1, wH+0.20, at=(wx, 0, wz)))
+  | mat("paint_white", color=(1.00, 1.00, 0.94), roughness=0.85)
+def ebrick(n=0) = box(0.12+0.03*rand(n, 6), bl-0.04, ch-0.035) | bevel(all, 0.03, segs=1)
+  | move(L, (n % 6 + 0.5)*bl - (floor(n/6) % 2)*bl/2, F + (floor(n/6)+0.5)*ch)
+_gable = [box(1, D-0.34, Wt-F+0.02, at=(L, D/2, (Wt+F)/2)), extrude2d([(-(Wt-0.02), 0.17), (-(Wt-0.02), D-0.17), (-(Wt+R-0.16), D/2)], L-0.5, L+0.5) | rot(0, 90, 0)]
+bricks_east = [ebrick(n) for n in range(66)]
+  | intersect(_gable)
+  | cut(box(1, dW+0.22, dH+0.2, at=(L, yd, F+dH/2)))
+  | mat("paint_white", color=(1.00, 1.00, 0.94), roughness=0.85)
+# corner piers: stacked cut blocks, proud of the brick, at the three corners the camera sees
+def quoin(k=0) = box(0.38-0.05*(k % 2), 0.38-0.05*(k % 2), 0.475) | bevel(all, 0.045, segs=1) | move(0, 0, F+0.25+0.5*k)
+piers = [quoin(k) | move(0.04, 0.04, 0) for k in range(4)]
+  | add([quoin(k) | move(L-0.04, 0.04, 0) for k in range(4)])
+  | add([quoin(k) | move(L-0.04, D-0.04, 0) for k in range(4)])
+  | mat("paint_pier", color=(1.00, 1.00, 1.00), roughness=0.85)
+
+# ---------------------------------------------------------------- roof: a thick mat, big clay slabs each tilted a little, a ridge that sags
+roof_under = extrude2d([(-ze, -oe), (-(Wt+R), D/2), (-ze, D+oe), (-(ze+ts), D+oe), (-(Wt+R+ts), D/2), (-(ze+ts), -oe)], -o, L+o) | rot(0, 90, 0)
+  | mat("roof_under", color=(0.54, 0.20, 0.08), roughness=0.85)
+def tile(i=0, j=0, side=1) = box(tw-0.05, tl-0.05, 0.16) | bevel(all, 0.05, segs=2)
+  | rot(0, 0, 3*rand(i*7+j*3+side+2, 7)-1.5) | rot(side*th + 3*rand(i*7+j*3+side+2, 8)-1.5, 2*rand(i*7+j*3+side+2, 9)-1, 0)
+  | move(-o+(i+0.5)*tw, D/2-side*(D/2+oe)*(1-(j+0.5)/nr), Wt+R-s*(D/2+oe)*(1-(j+0.5)/nr)+ts+0.10 - 0.08*((j+0.5)/nr)*(1-((i-2)/2.5)*((i-2)/2.5)))
+roof_tiles = [tile(n % nx, floor(n/nx), 1) for n in range(nx*nr)]
+  | add([tile(n % nx, floor(n/nx), -1) for n in range(nx*nr)])
+  | mat("clay_tile", color=(1.00, 0.69, 0.30), roughness=0.8)
+def cap(i=0) = cyl(0.21+0.05*(1-min(1, abs(i-2)*(4-abs(i-2)))), tw-0.06, segs=8, axis=x) | bevel(all, 0.04, segs=1)
+  | rot(0, 2*rand(i, 11)-1, 0) | move(-o+(i+0.5)*tw, D/2, Wt+R+ts+0.15 - 0.08*(1-((i-2)/2.5)*((i-2)/2.5)))
+roof_ridge = [cap(i) for i in range(nx)]
+  | mat("clay_peach", color=(1.00, 0.99, 0.57), roughness=0.8)
+def ccap(i=0, side=1) = box(0.44, 0.44, 0.20) | bevel(all, 0.07, segs=2) | rot(side*th, 0, 0)
+  | move(-o+0.20+i*(L+2*o-0.40), D/2-side*(D/2+oe-0.26), Wt+R-s*(D/2+oe-0.26)+ts+0.24)
+roof_corner_caps = [ccap(0, 1), ccap(1, 1), ccap(0, -1), ccap(1, -1)]
+  | mat("clay_peach", color=(1.00, 0.99, 0.57), roughness=0.8)
+barge = [extrude2d([(-(ze-0.20), -oe-0.03), (-(Wt+R-0.20), D/2), (-(ze-0.20), D+oe+0.03), (-(ze+0.12), D+oe+0.03), (-(Wt+R+0.12), D/2), (-(ze+0.12), -oe-0.03)], -o-0.08+k*(L+2*o-0.06), -o+0.14+k*(L+2*o-0.06)) | rot(0, 90, 0) | bevel(all, 0.03, segs=1) for k in range(2)]
+  | mat("wood_light", color=(0.96, 0.50, 0.21), roughness=0.85)
+# the patch: a plank nailed across the slabs on the camera side
+roof_patch = box(0.95, 0.22, 0.07) | bevel(all, 0.025, segs=1) | rot(0, 0, 24) | rot(th, 0, 0)
+  | move(2.15, D/2-(D/2+oe)*0.52, Wt+R-s*(D/2+oe)*0.52+ts+0.26)
+  | mat("wood_light", color=(0.96, 0.50, 0.21), roughness=0.85)
+
+# ---------------------------------------------------------------- signature: the slab chimney, clay brick the colour of the roof, leaning
+zb = Wt+0.45
+Hc = Wt+R+ts+1.05-zb
+cc = Hc/6
+chimney_core = box(0.62, 1.07, Hc+0.10, z0=0) | rot(0, 3, 0) | move(0.74, D/2, zb)
+  | mat("flue_dark", color=(0.17, 0.12, 0.12), roughness=0.95)
+def cblock(k=0, h=0) = box(0.70+0.03*rand(k*2+h, 12), 0.45+0.25*((k+h) % 2)-0.035, cc-0.04) | bevel(all, 0.04, segs=1)
+  | move(0, (2*h-1)*(0.575-(0.45+0.25*((k+h) % 2))/2), (k+0.5)*cc)
+chimney = [cblock(floor(n/2), n % 2) for n in range(12)] | rot(0, 3, 0) | move(0.74, D/2, zb)
+  | mat("clay_brick", color=(0.82, 0.21, 0.10), roughness=0.85)
+chimney_cap = box(0.88, 1.33, 0.17, z0=Hc-0.02) | bevel(all, 0.055, segs=2) | cut(box(0.40, 0.85, 1, at=(0, 0, Hc)))
+  | rot(0, 3, 0) | move(0.74, D/2, zb)
+  | mat("stone_light", color=(0.77, 0.77, 0.87), roughness=0.9)
+
+# ---------------------------------------------------------------- picture window (shade wall): a deep dark pane with one sheen, a thick timber frame, a stone sill
+glass = box(wW, 0.04, wH, at=(wx, 0.13, wz))
+  | mat("glass_dark", color=(0.04, 0.06, 0.09), roughness=0.25)
+sheen = [extrude2d([(-0.60+k*0.75, -0.30), (-0.44+k*0.60, -0.30), (-0.14+k*0.60, 0.30), (-0.30+k*0.75, 0.30)], 0, 0.012) | rot(90, 0, 0) | move(wx, 0.118, wz) for k in range(2)]
+  | mat("glass_sheen", color=(0.15, 0.25, 0.38), roughness=0.25)
+def wbar(sx=1.0, sz=0.12, x=0, z=0) = box(sx, 0.22, sz, at=(wx+x, -0.03, wz+z)) | bevel(all, 0.03, segs=1)
+window_frame = [wbar(wW+0.26, 0.14, 0, wH/2+0.05), wbar(wW+0.26, 0.12, 0, -wH/2-0.04), wbar(0.14, wH+0.1, -wW/2-0.05, 0), wbar(0.14, wH+0.1, wW/2+0.05, 0), wbar(0.10, wH, 0.30, 0)]
+  | mat("wood_light", color=(0.96, 0.50, 0.21), roughness=0.85)
+window_sill = box(wW+0.50, 0.34, 0.13, at=(wx, -0.10, wz-wH/2-0.16)) | bevel(all, 0.045, segs=2) | rot(0, 0.8, 0)
+  | mat("stone_light", color=(0.77, 0.77, 0.87), roughness=0.9)
+
+# ---------------------------------------------------------------- entrance (lit wall): one big teal plank door, a fat timber frame, two stone steps
+def plank(i=0) = box(0.10, dW/3-0.02, dH-0.03-0.03*rand(i, 13)) | bevel(all, 0.025, segs=1) | rot(1.2*rand(i, 14)-0.6, 0, 0) | move(L-0.03, yd-dW/3+i*dW/3, F+dH/2)
+door = [plank(i) for i in range(3)]
+  | mat("door_teal", color=(0.07, 0.57, 0.65), roughness=0.8)
+door_frame = [box(0.22, 0.15, dH+0.05, at=(L+0.03, yd-dW/2-0.07, F+dH/2)) | bevel(all, 0.035, segs=1), box(0.22, 0.15, dH+0.05, at=(L+0.03, yd+dW/2+0.07, F+dH/2)) | bevel(all, 0.035, segs=1), box(0.26, dW+0.52, 0.20) | bevel(all, 0.04, segs=1) | rot(1.6, 0, 0) | move(L+0.04, yd, F+dH+0.11)]
+  | mat("wood_light", color=(0.96, 0.50, 0.21), roughness=0.85)
+door_knob = sphere(0.07, segs=8, rings=5, at=(L+0.05, yd-0.30, F+0.78))
+  | add([box(0.03, dW-0.06, 0.07, at=(L+0.025, yd, F+0.28+k*0.95)) | bevel(all, 0.012, segs=1) for k in range(2)])
+  | mat("iron", color=(0.17, 0.15, 0.15), roughness=0.6)
+steps = box(0.50, 1.25, 0.40, z0=0) | bevel(all, 0.06, segs=2) | rot(0, 0, 2) | move(L+0.36, yd, 0)
+  | add(box(0.46, 1.05, 0.21, z0=0) | bevel(all, 0.055, segs=2) | rot(0, 0, -2.5) | move(L+0.80, yd+0.03, 0))
+  | mat("stone", color=(0.50, 0.52, 0.63), roughness=0.9)
+
+# ---------------------------------------------------------------- props: a mailbox at the front right, a dustbin and a potted plant at the front left
+mail_post = box(0.15, 0.15, 0.95, z0=0) | bevel(all, 0.035, segs=1) | rot(0, 4, 8) | move(L+0.62, D-0.20, 0)
+  | mat("wood_light", color=(0.96, 0.50, 0.21), roughness=0.85)
+mailbox = box(0.50, 0.30, 0.30) | bevel(all, 0.09, segs=2) | rot(0, 4, 8) | move(L+0.68, D-0.20, 1.06)
+  | mat("tin", color=(0.57, 0.54, 0.52), roughness=0.6)
+mail_flag = box(0.05, 0.05, 0.26) | add(box(0.16, 0.05, 0.12, at=(0.07, 0, 0.09))) | rot(0, 4, 8) | move(L+0.72, D-0.39, 1.20)
+  | mat("flag_red", color=(1.00, 0.12, 0.09), roughness=0.8)
+bin = cone(0.27, 0.32, 0.64, segs=10) | bevel(all, 0.03, segs=1) | move(0.42, -0.52, 0.32+0.05)
+  | add(cone(0.36, 0.16, 0.12, segs=10) | move(0.42, -0.52, 0.75))
+  | add(box(0.16, 0.05, 0.08, at=(0.42, -0.52, 0.84)))
+  | mat("tin", color=(0.57, 0.54, 0.52), roughness=0.6)
+bin_bands = [torus(0.30+0.02*k, 0.028, segs=10, rings=6) | move(0.42, -0.52, 0.27+0.26*k) for k in range(2)]
+  | mat("iron", color=(0.17, 0.15, 0.15), roughness=0.6)
+pot = cone(0.15, 0.21, 0.30, segs=8) | bevel(all, 0.025, segs=1) | move(1.02, -0.62, 0.15+0.06)
+  | mat("clay_brick", color=(0.82, 0.21, 0.10), roughness=0.85)
+plant = [sphere(0.19, segs=6, rings=4, at=(1.02, -0.62, 0.50)), sphere(0.15, segs=6, rings=4, at=(0.90, -0.70, 0.64)), sphere(0.14, segs=6, rings=4, at=(1.12, -0.56, 0.68))]
+  | mat("leaf_olive", color=(0.28, 0.42, 0.09), roughness=0.9)
